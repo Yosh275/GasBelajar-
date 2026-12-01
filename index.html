@@ -141,6 +141,13 @@
 
             <!-- Right Controls: Clean on Mobile, Full on Desktop -->
             <div class="flex items-center gap-1.5 sm:gap-2.5">
+                <!-- Active Jenjang Switcher Pill -->
+                <button onclick="openJenjangSelectorModal()" title="Ganti Jenjang Belajar" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/35 border border-indigo-400/40 text-indigo-200 text-xs font-extrabold transition-all">
+                    <i id="headerJenjangIcon" class="fa-solid fa-layer-group text-cyan-300"></i>
+                    <span id="headerJenjangLabel">Semua</span>
+                    <i class="fa-solid fa-chevron-down text-[9px] opacity-75"></i>
+                </button>
+
                 <!-- Daily Streak Pill -->
                 <div title="Target Belajar Harian & Streak" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-bold">
                     <i class="fa-solid fa-fire text-orange-400 animate-pulse"></i>
@@ -290,8 +297,12 @@
             <!-- Category Section Header & Action Shortcuts -->
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Pilih Kategori Kuis</h2>
-                    <p class="text-sm text-slate-400 mt-1">Pilih jenjang Kuttab, TK - Kuliah atau kategori favoritmu. Akses Duel 1v1, Toko XP, Misi Harian & Simulasi HRD di menu ringkas di samping.</p>
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                        <span id="activeLevelBannerTag" class="px-2.5 py-0.5 rounded-full bg-cyan-500/20 border border-cyan-500/40 text-cyan-300 text-[11px] font-extrabold">Fokus Jenjang: Semua Jenjang</span>
+                        <button onclick="openJenjangSelectorModal()" class="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline">Ganti Jenjang</button>
+                    </div>
+                    <h2 id="mainMenuCategoryHeading" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Pilih Kategori Kuis</h2>
+                    <p id="mainMenuCategorySub" class="text-sm text-slate-400 mt-1">Pilih jenjang Kuttab, TK - Kuliah atau kategori favoritmu.</p>
                 </div>
                 <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                     <button onclick="openArenaExtraHub()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
@@ -315,13 +326,13 @@
                             <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform">
                                 <i class="fa-solid fa-graduation-cap"></i>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-[11px] font-extrabold">KUTTAB • TK - KULIAH</span>
+                            <span id="cardAkademikBadge" class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-[11px] font-extrabold">KUTTAB • TK - KULIAH</span>
                         </div>
-                        <h3 class="font-extrabold text-lg text-white group-hover:text-blue-300 transition-colors">Semua Mata Pelajaran</h3>
-                        <p class="text-xs text-slate-400 leading-relaxed">Lengkap dari Kuttab, TK, SD, SMP, SMA (Saintek/Soshum/UTBK) hingga Mata Kuliah Universitas + Intip Materi.</p>
+                        <h3 id="cardAkademikTitle" class="font-extrabold text-lg text-white group-hover:text-blue-300 transition-colors">Semua Mata Pelajaran</h3>
+                        <p id="cardAkademikDesc" class="text-xs text-slate-400 leading-relaxed">Lengkap dari Kuttab, TK, SD, SMP, SMA (Saintek/Soshum/UTBK) hingga Mata Kuliah Universitas + Intip Materi.</p>
                     </div>
                     <div class="flex items-center justify-between text-xs font-extrabold text-blue-400 pt-2 border-t border-slate-800/80">
-                        <span>14 Sub-Topik Jenjang</span>
+                        <span id="cardAkademikFooter">14 Sub-Topik Jenjang</span>
                         <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </button>
@@ -1169,93 +1180,164 @@
                         <h3 id="readerModalTitle" class="text-base sm:text-lg font-extrabold text-white">Judul Materi</h3>
                     </div>
                 </div>
-                <button onclick="closeMateriReaderModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
+                <button onclick="closeMateriReaderModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="readerModalBody" class="p-5 sm:p-6 overflow-y-auto space-y-4">
-                <!-- Sections injected by JS -->
-            </div>
-            <div class="p-4 border-t border-slate-800 bg-slate-900/95 flex flex-wrap items-center justify-between gap-2.5">
+            <div id="readerModalBody" class="p-5 sm:p-6 overflow-y-auto space-y-4"></div>
+            <div class="p-4 sm:p-5 border-t border-slate-800 bg-slate-900/90 flex flex-wrap items-center justify-between gap-2.5">
                 <button id="btnClaimMateriXP" onclick="claimCurrentMateriXP()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all">
                     <i class="fa-solid fa-check-double"></i> Tandai Selesai (+25 XP)
                 </button>
-                <button id="btnPracticeFromMateri" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
+                <button id="btnPracticeFromMateri" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all">
                     <i class="fa-solid fa-play"></i> Latihan Kuis Topik Ini
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL: INTIP MATERI KILAT (FLASHCARD) ==================== -->
-    <div id="flashcardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
-        <div class="glass-card border border-amber-500/40 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
-            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-amber-500/10">
+    <!-- ==================== MODAL: PILIH SUB-KATEGORI ==================== -->
+    <div id="subCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="glass-card border border-indigo-500/40 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
+            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-bolt"></i>
+                    <div id="modalCatIcon" class="w-11 h-11 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-xl text-white shadow-lg">
+                        <i class="fa-solid fa-graduation-cap"></i>
                     </div>
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">Pemanasan 30 Detik Anti-Malas</span>
-                        <h3 id="flashcardTopicTitle" class="text-base sm:text-lg font-extrabold text-white">Ringkasan Materi & Trik Ingat</h3>
+                        <h3 id="modalCatTitle" class="text-base sm:text-lg font-extrabold text-white">Pilih Sub-Topik</h3>
+                        <p id="modalCatSubtitle" class="text-xs text-slate-400">Pilih materi yang ingin kamu uji</p>
                     </div>
+                </div>
+                <button onclick="closeSubCategoryModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="modalBodyContent" class="p-5 sm:p-6 overflow-y-auto space-y-5"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL: INTIP MATERI KILAT (30 DETIK) ==================== -->
+    <div id="flashcardModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="glass-card border border-amber-500/40 rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
+            <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-amber-950/20">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">INTIP MATERI 30 DETIK</span>
+                    <h3 id="flashcardTopicTitle" class="text-base sm:text-lg font-extrabold text-white">Ringkasan Kunci</h3>
                 </div>
                 <button onclick="closeFlashcardModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="flashcardContentList" class="p-5 overflow-y-auto space-y-3">
-                <!-- Flashcards injected by JS -->
-            </div>
-            <div class="p-4 border-t border-slate-800 bg-slate-900/90 flex items-center justify-between gap-3">
-                <span class="text-xs text-slate-400 hidden sm:inline">Sudah baca intinya? Yuk langsung tes ingatanmu!</span>
-                <button id="startQuizFromFlashcardBtn" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-indigo-500/30 flex items-center justify-center gap-2 transition-all">
-                    <i class="fa-solid fa-play"></i> Siap! Mulai Kuis Sekarang
+            <div id="flashcardContentList" class="p-5 overflow-y-auto space-y-3"></div>
+            <div class="p-4 border-t border-slate-800 bg-slate-900/90 flex justify-end gap-2">
+                <button onclick="closeFlashcardModal()" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Tutup</button>
+                <button id="startQuizFromFlashcardBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-extrabold flex items-center gap-1.5">
+                    <i class="fa-solid fa-play"></i> Siap, Mulai Kuis!
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- ==================== MODAL: SUB-CATEGORY SELECTOR ==================== -->
-    <div id="subCategoryModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="glass-card border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
-            <!-- Modal Header -->
-            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between">
-                <div class="flex items-center gap-3">
-                    <div id="modalCatIcon" class="w-11 h-11 rounded-xl bg-indigo-600 flex items-center justify-center text-xl text-white">
-                        <i class="fa-solid fa-book"></i>
-                    </div>
-                    <div>
-                        <h3 id="modalCatTitle" class="text-lg sm:text-xl font-extrabold text-white">Pilih Sub-Kategori</h3>
-                        <p id="modalCatSubtitle" class="text-xs text-slate-400">Pilih topik spesifik yang ingin dimainkan</p>
-                    </div>
-                </div>
-                <button onclick="closeSubCategoryModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <!-- Modal Body (Dynamic Content) -->
-            <div id="modalBodyContent" class="p-5 sm:p-6 overflow-y-auto space-y-5">
-                <!-- Sub-options rendered dynamically -->
-            </div>
-        </div>
-    </div>
-
-    <!-- ==================== MODAL: RANK TIER SYSTEM INFO ==================== -->
-    <div id="rankInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
-        <div class="glass-card border border-slate-700 rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
+    <!-- ==================== MODAL: INFO RANKING TIER ==================== -->
+    <div id="rankInfoModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
+        <div class="glass-card border border-indigo-500/40 rounded-3xl max-w-xl w-full max-h-[85vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
             <div class="p-5 border-b border-slate-800 flex items-center justify-between">
                 <div>
-                    <h3 class="text-lg sm:text-xl font-extrabold text-white">Sistem Ranking & Tier XP</h3>
-                    <p class="text-xs text-slate-400">Naikkan levelmu dengan menjawab cepat dan mempertahankan streak!</p>
+                    <h3 class="text-lg font-extrabold text-white">Sistem Ranking QuizMaster</h3>
+                    <p class="text-xs text-slate-400">Kumpulkan XP untuk naik divisi III → II → I hingga Mythic Legend!</p>
                 </div>
                 <button onclick="closeRankModal()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
-            <div id="rankTierListContainer" class="p-5 overflow-y-auto space-y-3">
-                <!-- Rank tiers injected by JS -->
+            <div id="rankTierListContainer" class="p-5 overflow-y-auto space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL / GATE: PILIH JENJANG BELAJAR SAAT MASUK WEB ==================== -->
+    <div id="jenjangGateModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-4 bg-slate-950/95 backdrop-blur-md">
+        <div class="glass-card border border-indigo-500/40 rounded-3xl max-w-3xl w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
+            <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-indigo-950/80 via-slate-900 to-cyan-950/60">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-xl text-white shadow-lg shrink-0">
+                        <i class="fa-solid fa-graduation-cap"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-300">SELAMAT DATANG DI QUIZMASTER PRO</span>
+                        <h3 class="text-lg sm:text-xl font-extrabold text-white">Kamu Sekarang di Jenjang Apa?</h3>
+                        <p class="text-xs text-slate-400">Pilih jenjangmu agar semua kuis, materi belajar, dan kebut otomatis menyesuaikan!</p>
+                    </div>
+                </div>
+                <button id="btnCloseJenjangGate" onclick="closeJenjangSelectorModal()" class="hidden w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-4 sm:p-6 overflow-y-auto grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                <button onclick="selectActiveJenjang('KUTTAB')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-teal-950/50 border border-slate-800 hover:border-teal-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-teal-500/20 text-teal-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-mosque"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Kuttab</div>
+                        <div class="text-[11px] text-slate-400">Iman, Qur’an, Adab & Sirah</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('TK')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-pink-950/50 border border-slate-800 hover:border-pink-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-pink-500/20 text-pink-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-shapes"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Anak TK</div>
+                        <div class="text-[11px] text-slate-400">Warna, Angka, Hewan & Sopan Santun</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('SD')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-emerald-950/50 border border-slate-800 hover:border-emerald-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-child-reaching"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Pelajar SD</div>
+                        <div class="text-[11px] text-slate-400">Matematika, IPA, IPS & PPKn</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('SMP')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-cyan-950/50 border border-slate-800 hover:border-cyan-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-book-open-reader"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Pelajar SMP</div>
+                        <div class="text-[11px] text-slate-400">Aljabar, IPA Terpadu & English</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('SMA')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-indigo-950/50 border border-slate-800 hover:border-indigo-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-rocket"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">SMA / UTBK</div>
+                        <div class="text-[11px] text-slate-400">Saintek, Soshum & SNBT</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('KULIAH')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-purple-950/50 border border-slate-800 hover:border-purple-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-user-graduate"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Mahasiswa</div>
+                        <div class="text-[11px] text-slate-400">Mata Kuliah IT, Ekonomi & Hukum</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('UMUM')" class="p-3.5 rounded-2xl bg-slate-900/90 hover:bg-amber-950/50 border border-slate-800 hover:border-amber-500 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-briefcase"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Umum & Karier</div>
+                        <div class="text-[11px] text-slate-400">Profesi, CV ATS, Agama & Dunia</div>
+                    </div>
+                </button>
+
+                <button onclick="selectActiveJenjang('ALL')" class="p-3.5 rounded-2xl bg-gradient-to-br from-indigo-600/25 to-cyan-600/25 hover:from-indigo-600/40 hover:to-cyan-600/40 border border-indigo-400/50 text-left space-y-2 transition-all group">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-500/30 text-white flex items-center justify-center text-lg group-hover:scale-110 transition-transform"><i class="fa-solid fa-layer-group"></i></div>
+                    <div>
+                        <div class="font-extrabold text-sm text-white">Semua Jenjang</div>
+                        <div class="text-[11px] text-indigo-200">Tampilkan seluruh materi & kuis</div>
+                    </div>
+                </button>
             </div>
         </div>
     </div>
@@ -1704,25 +1786,37 @@
             equippedFrameGlow: '',
             claimedQuestsToday: [],
             duelWins: 0,
-            customQuestions: []
+            customQuestions: [],
+            selectedJenjang: '' // '', 'KUTTAB', 'TK', 'SD', 'SMP', 'SMA', 'KULIAH', 'UMUM', 'ALL'
         };
 
-        // Realistic AI Rivals for Leaderboard with category tags
+        const JENJANG_META = {
+            ALL: { label: 'Semua Jenjang', short: 'Semua', icon: 'fa-layer-group', badge: 'KUTTAB • TK - KULIAH', title: 'Semua Mata Pelajaran', desc: 'Lengkap dari Kuttab, TK, SD, SMP, SMA hingga Mata Kuliah Universitas + Intip Materi.' },
+            KUTTAB: { label: 'Kuttab (Iman & Adab)', short: 'Kuttab', icon: 'fa-mosque', badge: 'KHUSUS KUTTAB', title: 'Pelajaran & Adab Kuttab', desc: 'Fokus materi & kuis Kurikulum Iman, Al-Qur’an, Adab Harian, dan Sirah Nabawiyah.' },
+            TK: { label: 'Anak TK / PAUD', short: 'TK', icon: 'fa-shapes', badge: 'KHUSUS TK', title: 'Belajar & Bermain Anak TK', desc: 'Semua soal dan materi khusus TK: mengenal warna, angka, hewan, dan kebiasaan baik.' },
+            SD: { label: 'Pelajar SD', short: 'SD', icon: 'fa-child-reaching', badge: 'KHUSUS SD', title: 'Semua Pelajaran SD', desc: 'Fokus materi & kuis SD: Matematika, IPA Seru, Bahasa Indonesia, IPS, dan PPKn.' },
+            SMP: { label: 'Pelajar SMP', short: 'SMP', icon: 'fa-book-open-reader', badge: 'KHUSUS SMP', title: 'Semua Pelajaran SMP', desc: 'Fokus materi & kuis SMP: Matematika Aljabar, IPA Terpadu, Bahasa Inggris, dan IPS.' },
+            SMA: { label: 'Pelajar SMA / UTBK', short: 'SMA', icon: 'fa-rocket', badge: 'KHUSUS SMA / UTBK', title: 'Pelajaran SMA & Persiapan UTBK', desc: 'Fokus Saintek, Soshum, dan latihan Penalaran SNBT/UTBK beserta jembatan keledai.' },
+            KULIAH: { label: 'Mahasiswa (Kuliah)', short: 'Kuliah', icon: 'fa-user-graduate', badge: 'KHUSUS KULIAH', title: 'Semua Mata Kuliah Universitas', desc: 'Fokus materi & kuis tingkat kuliah: Informatika, Ekonomi Bisnis, Hukum, dan Psikologi.' },
+            UMUM: { label: 'Umum & Siap Kerja', short: 'Umum', icon: 'fa-briefcase', badge: 'UMUM & KARIER', title: 'Wawasan Umum & Dunia Kerja', desc: 'Fokus profesi kerja, panduan CV ATS & HRD, pengetahuan agama, olahraga, dan negara dunia.' }
+        };
+
         const INITIAL_RIVALS = [
-            { id: 'ai1', name: 'Alya_Cendekia', role: 'mahasiswa', xp: 12450, games: 42, streak: 14 },
-            { id: 'ai2', name: 'RizkyProfessor', role: 'mahasiswa', xp: 9200, games: 35, streak: 11 },
-            { id: 'ai3', name: 'Nadia_SMA12', role: 'pelajar', xp: 6850, games: 28, streak: 10 },
-            { id: 'ai4', name: 'DimasGaruda99', role: 'mahasiswa', xp: 4900, games: 22, streak: 9 },
-            { id: 'ai5', name: 'Siti_JuaraSMP', role: 'pelajar', xp: 3750, games: 18, streak: 8 },
-            { id: 'ai6', name: 'Bima_Sporty', role: 'mahasiswa', xp: 2450, games: 14, streak: 7 },
-            { id: 'ai7', name: 'Kevin_Coder', role: 'mahasiswa', xp: 1500, games: 10, streak: 6 },
-            { id: 'ai8', name: 'Putri_AnakSD', role: 'pelajar', xp: 820, games: 6, streak: 5 },
-            { id: 'ai9', name: 'Fajar_BintangTK', role: 'pelajar', xp: 350, games: 3, streak: 4 }
+            { id: 'r1', name: 'Nadia_MythicID', role: 'mahasiswa', xp: 16450, games: 94, streak: 18 },
+            { id: 'r2', name: 'RizkyProfessor', role: 'mahasiswa', xp: 11800, games: 72, streak: 14 },
+            { id: 'r3', name: 'Alya_Cendekia', role: 'pelajar', xp: 8450, games: 55, streak: 12 },
+            { id: 'r4', name: 'FajarUTBK2026', role: 'pelajar', xp: 5200, games: 39, streak: 9 },
+            { id: 'r5', name: 'Santri_AlFatih', role: 'pelajar', xp: 3100, games: 26, streak: 8 },
+            { id: 'r6', name: 'Bima_TechDev', role: 'mahasiswa', xp: 1850, games: 17, streak: 6 },
+            { id: 'r7', name: 'Salsa_JuaraKelas', role: 'pelajar', xp: 920, games: 10, streak: 5 },
+            { id: 'r8', name: 'Dimas_Pemula', role: 'pelajar', xp: 350, games: 4, streak: 3 }
         ];
 
         let currentQuiz = {
             categoryKey: '',
             subCategoryName: '',
+            catLabel: '',
+            subLabel: '',
             isRandomChallenge: false,
             questions: [],
             currentIndex: 0,
@@ -1737,32 +1831,21 @@
             wrongAnswersLog: []
         };
 
-        // Load data from localStorage on boot
         function loadPlayerData() {
             try {
-                const saved = localStorage.getItem('quizmaster_pro_player_v2');
-                if (saved) {
-                    playerData = { ...playerData, ...JSON.parse(saved) };
+                const raw = localStorage.getItem('quizmaster_pro_player_v2');
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    playerData = { ...playerData, ...parsed };
                 }
             } catch (e) {}
-            if (!Array.isArray(playerData.completedMateriIds)) {
-                playerData.completedMateriIds = [];
-            }
-            if (!Array.isArray(playerData.completedKebutIds)) {
-                playerData.completedKebutIds = [];
-            }
-            if (!Array.isArray(playerData.unlockedShopIds)) {
-                playerData.unlockedShopIds = ['title-pemula'];
-            }
-            if (!Array.isArray(playerData.claimedQuestsToday)) {
-                playerData.claimedQuestsToday = [];
-            }
-            if (!Array.isArray(playerData.customQuestions)) {
-                playerData.customQuestions = [];
-            }
-            if (typeof playerData.coins !== 'number') {
-                playerData.coins = 100;
-            }
+
+            if (!Array.isArray(playerData.completedMateriIds)) playerData.completedMateriIds = [];
+            if (!Array.isArray(playerData.completedKebutIds)) playerData.completedKebutIds = [];
+            if (!Array.isArray(playerData.unlockedShopIds)) playerData.unlockedShopIds = ['title-pemula'];
+            if (!Array.isArray(playerData.claimedQuestsToday)) playerData.claimedQuestsToday = [];
+            if (!Array.isArray(playerData.customQuestions)) playerData.customQuestions = [];
+            if (typeof playerData.coins !== 'number') playerData.coins = 100;
 
             // Check daily date reset for anti-malas daily goal
             const todayStr = new Date().toISOString().slice(0, 10);
@@ -1779,6 +1862,86 @@
                 savePlayerData();
             }
             updateAllProfileUI();
+
+            // Show Jenjang Selection Gate on first visit if user hasn't picked a level yet
+            if (!playerData.selectedJenjang) {
+                openJenjangSelectorModal(true);
+            } else {
+                applySelectedJenjangUI();
+            }
+        }
+
+        function openJenjangSelectorModal(isInitialGate = false) {
+            const modal = document.getElementById('jenjangGateModal');
+            const closeBtn = document.getElementById('btnCloseJenjangGate');
+            if (!modal) return;
+            if (closeBtn) {
+                closeBtn.classList.toggle('hidden', isInitialGate && !playerData.selectedJenjang);
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeJenjangSelectorModal() {
+            const modal = document.getElementById('jenjangGateModal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function selectActiveJenjang(levelKey) {
+            SoundFX.click();
+            playerData.selectedJenjang = levelKey;
+            savePlayerData();
+            closeJenjangSelectorModal();
+            applySelectedJenjangUI();
+
+            const meta = JENJANG_META[levelKey] || JENJANG_META.ALL;
+            showToast(`🎯 Mode ${meta.label} aktif! Materi & kuis disesuaikan.`);
+
+            if (!document.getElementById('view-materi').classList.contains('hidden')) {
+                setMateriFilter(levelKey);
+            }
+            if (!document.getElementById('view-kebut').classList.contains('hidden')) {
+                renderKebutCatalog();
+            }
+        }
+
+        function applySelectedJenjangUI() {
+            const lvl = playerData.selectedJenjang || 'ALL';
+            const meta = JENJANG_META[lvl] || JENJANG_META.ALL;
+
+            const hIcon = document.getElementById('headerJenjangIcon');
+            const hLabel = document.getElementById('headerJenjangLabel');
+            if (hIcon) hIcon.className = `fa-solid ${meta.icon} text-cyan-300`;
+            if (hLabel) hLabel.textContent = meta.short;
+
+            const bannerTag = document.getElementById('activeLevelBannerTag');
+            if (bannerTag) bannerTag.textContent = `Fokus Jenjang: ${meta.label}`;
+
+            const headingEl = document.getElementById('mainMenuCategoryHeading');
+            const subEl = document.getElementById('mainMenuCategorySub');
+            if (headingEl) {
+                headingEl.textContent = lvl === 'ALL' ? 'Pilih Kategori Kuis' : `Arena Belajar ${meta.label}`;
+            }
+            if (subEl) {
+                subEl.textContent = lvl === 'ALL'
+                    ? 'Pilih jenjang Kuttab, TK - Kuliah atau kategori favoritmu.'
+                    : `Semua materi & soal di bawah otomatis difokuskan untuk jenjang ${meta.label}.`;
+            }
+
+            const badgeEl = document.getElementById('cardAkademikBadge');
+            const titleEl = document.getElementById('cardAkademikTitle');
+            const descEl = document.getElementById('cardAkademikDesc');
+            const footerEl = document.getElementById('cardAkademikFooter');
+            if (badgeEl) badgeEl.textContent = meta.badge;
+            if (titleEl) titleEl.textContent = meta.title;
+            if (descEl) descEl.textContent = meta.desc;
+            if (footerEl) {
+                footerEl.textContent = lvl === 'ALL' ? '14 Sub-Topik Jenjang' : `Buka Modul ${meta.short}`;
+            }
+
+            activeMateriFilter = lvl;
         }
 
         function setStudyMode(mode) {
@@ -1886,7 +2049,9 @@
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
             if (viewName === 'leaderboard') renderLeaderboard('all');
-            if (viewName === 'materi') renderMateriCatalog();
+            if (viewName === 'materi') {
+                setMateriFilter(playerData.selectedJenjang || 'ALL');
+            }
             if (viewName === 'kebut') renderKebutCatalog();
             if (viewName === 'karier') {
                 switchCareerTab('cari');
@@ -2752,8 +2917,25 @@ ${name}`;
             container.innerHTML = '';
 
             if (cfg.grouped) {
-                // Render TK -> SD -> SMP -> SMA -> Kuliah sections
-                cfg.groups.forEach(group => {
+                // Filter groups based on user's selected Jenjang (unless 'ALL' or 'UMUM')
+                const activeLvl = playerData.selectedJenjang || 'ALL';
+                const visibleGroups = (activeLvl === 'ALL' || activeLvl === 'UMUM')
+                    ? cfg.groups
+                    : cfg.groups.filter(g => g.badge === activeLvl);
+
+                // Add quick button to view all levels if currently filtered
+                if (visibleGroups.length < cfg.groups.length) {
+                    const infoBar = document.createElement('div');
+                    infoBar.className = 'p-3 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-between gap-2 text-xs';
+                    infoBar.innerHTML = `
+                        <span class="text-indigo-200"><i class="fa-solid fa-filter mr-1.5"></i>Menampilkan khusus jenjang <strong>${activeLvl}</strong></span>
+                        <button onclick="closeSubCategoryModal(); openJenjangSelectorModal();" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white font-bold text-[11px]">Ganti Jenjang</button>
+                    `;
+                    container.appendChild(infoBar);
+                }
+
+                // Render filtered groups
+                visibleGroups.forEach(group => {
                     const sectionDiv = document.createElement('div');
                     sectionDiv.className = 'space-y-2.5';
                     sectionDiv.innerHTML = `
@@ -3518,8 +3700,23 @@ ${name}`;
             workspace.classList.add('hidden');
             document.getElementById('kebutCompletedCount').textContent = `${playerData.completedKebutIds.length} / ${KEBUT_CURRICULUM_2026_2027.length}`;
 
+            const activeLvl = playerData.selectedJenjang || 'ALL';
+            const visiblePackages = (activeLvl === 'ALL' || activeLvl === 'UMUM')
+                ? KEBUT_CURRICULUM_2026_2027
+                : KEBUT_CURRICULUM_2026_2027.filter(p => p.level.startsWith(activeLvl));
+
             grid.innerHTML = '';
-            KEBUT_CURRICULUM_2026_2027.forEach(pkg => {
+            if (visiblePackages.length < KEBUT_CURRICULUM_2026_2027.length) {
+                const filterBanner = document.createElement('div');
+                filterBanner.className = 'col-span-full p-3.5 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-500/30 flex items-center justify-between gap-2 text-xs';
+                filterBanner.innerHTML = `
+                    <span class="text-fuchsia-200"><i class="fa-solid fa-filter mr-1.5"></i>Menampilkan paket Belajar Kebut khusus jenjang <strong>${activeLvl}</strong></span>
+                    <button onclick="selectActiveJenjang('ALL')" class="px-3 py-1 rounded-lg bg-fuchsia-600 text-white font-bold text-[11px]">Lihat Semua Jenjang</button>
+                `;
+                grid.appendChild(filterBanner);
+            }
+
+            visiblePackages.forEach(pkg => {
                 const isDone = playerData.completedKebutIds.includes(pkg.id);
                 const card = document.createElement('div');
                 card.className = 'glass-card glass-card-hover rounded-3xl p-5 flex flex-col justify-between gap-4 border-fuchsia-500/20';
@@ -3773,16 +3970,34 @@ ${name}`;
 
         function startQuickRandomQuiz() {
             SoundFX.click();
+            const activeLvl = playerData.selectedJenjang || 'ALL';
             let allQuestions = [];
-            Object.keys(QUESTION_BANK).forEach(catKey => {
-                Object.keys(QUESTION_BANK[catKey]).forEach(subKey => {
-                    QUESTION_BANK[catKey][subKey].forEach(q => {
-                        allQuestions.push({ ...q, _subLabel: subKey });
+
+            if (activeLvl !== 'ALL' && activeLvl !== 'UMUM') {
+                // Pull questions strictly from the user's selected education level (e.g. TK only, Kuliah only)
+                const lvlGroups = CATEGORY_CONFIG.akademik.groups.find(g => g.badge === activeLvl);
+                if (lvlGroups) {
+                    lvlGroups.items.forEach(subKey => {
+                        (QUESTION_BANK.akademik[subKey] || []).forEach(q => {
+                            allQuestions.push({ ...q, _subLabel: subKey });
+                        });
+                    });
+                }
+            } else {
+                Object.keys(QUESTION_BANK).forEach(catKey => {
+                    Object.keys(QUESTION_BANK[catKey]).forEach(subKey => {
+                        QUESTION_BANK[catKey][subKey].forEach(q => {
+                            allQuestions.push({ ...q, _subLabel: subKey });
+                        });
                     });
                 });
-            });
+            }
+
             const selected = shuffleArray(allQuestions).slice(0, 10);
-            launchQuizWithQuestions('Semua Kategori', 'Tantangan Acak Global', selected, true);
+            const label = (activeLvl !== 'ALL' && activeLvl !== 'UMUM')
+                ? `Tantangan Acak Khusus ${activeLvl}`
+                : 'Tantangan Acak Global';
+            launchQuizWithQuestions(activeLvl === 'ALL' ? 'Semua Kategori' : `Jenjang ${activeLvl}`, label, selected, true);
         }
 
         function startQuizSession(categoryKey, subCategoryName, isRandom = false) {
