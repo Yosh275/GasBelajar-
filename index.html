@@ -2,8 +2,8 @@
 <html lang="id" class="dark">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gas Belajar Pro - Kuis Pengetahuan & dan Materi Pembelajara</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>QuizMaster Pro - Kuis Pengetahuan & Sistem Ranking</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -44,11 +44,37 @@
         }
     </script>
     <style>
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+            -webkit-tap-highlight-color: transparent;
+        }
         body {
             background: radial-gradient(circle at top right, #1e1b4b, #0f172a 45%, #020617 100%);
             min-height: 100vh;
+            min-height: 100dvh;
             color: #f8fafc;
-            overflow-x: hidden;
+            padding-bottom: calc(4.75rem + env(safe-area-inset-bottom));
+        }
+        @media (min-width: 1024px) {
+            body {
+                padding-bottom: 0;
+            }
+        }
+        header {
+            padding-top: max(0.75rem, env(safe-area-inset-top));
+        }
+        .mobile-bottom-nav {
+            padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+        }
+        /* Prevent iOS Safari auto-zoom on inputs */
+        @media screen and (max-width: 768px) {
+            input[type="text"], textarea, select {
+                font-size: 16px !important;
+            }
+        }
+        button, a, select {
+            touch-action: manipulation;
         }
         .glass-card {
             background: rgba(30, 41, 59, 0.65);
@@ -87,481 +113,453 @@
         .rank-glow-master { box-shadow: 0 0 25px rgba(168, 85, 247, 0.55); }
         .rank-glow-grandmaster { box-shadow: 0 0 30px rgba(244, 63, 94, 0.6); }
         .rank-glow-mythic { box-shadow: 0 0 35px rgba(251, 191, 36, 0.75); }
+        /* Mobile & iOS Safari polish */
+        @media (max-width: 767px) {
+            input, select, textarea { font-size: 16px !important; }
+        }
+        .safe-top { padding-top: max(0.75rem, env(safe-area-inset-top)); }
+        .safe-bottom { padding-bottom: max(0.5rem, env(safe-area-inset-bottom)); }
     </style>
 </head>
-<body class="antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
+<body class="antialiased selection:bg-indigo-500 selection:text-white flex flex-col pb-20 md:pb-0">
 
     <!-- Top Navigation Bar -->
-    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80 px-4 py-3">
-        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-800/80 px-3 sm:px-4 py-2.5 safe-top">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-2">
             <!-- Brand Logo -->
-            <button onclick="navigateTo('menu')" class="flex items-center gap-2.5 text-left group focus:outline-none">
-                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
-                    <i class="fa-solid fa-brain text-white text-lg"></i>
+            <button onclick="navigateTo('menu')" class="flex items-center gap-2 text-left group focus:outline-none shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/30 group-hover:scale-105 transition-transform">
+                    <i class="fa-solid fa-brain text-white text-base sm:text-lg"></i>
                 </div>
                 <div>
-                    <h1 class="font-extrabold text-lg sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
+                    <h1 class="font-extrabold text-base sm:text-xl tracking-tight bg-gradient-to-r from-white via-indigo-200 to-purple-200 bg-clip-text text-transparent">
                         QuizMaster <span class="text-indigo-400">Pro</span>
                     </h1>
-                    <p class="text-[11px] text-slate-400 hidden sm:block">Arena Kuis Anti-Malas Belajar (Kuttab, TK - Kuliah)</p>
+                    <p class="text-[11px] text-slate-400 hidden lg:block">Arena Kuis Anti-Malas Belajar (Kuttab, TK - Kuliah)</p>
                 </div>
             </button>
 
-            <!-- Right Controls: Daily Streak, Rank Pill, Sound Toggle, Leaderboard -->
-            <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Right Controls: Clean on Mobile, Full on Desktop -->
+            <div class="flex items-center gap-1.5 sm:gap-2.5">
                 <!-- Daily Streak Pill -->
-                <div title="Target Belajar Harian & Streak" class="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-bold">
+                <div title="Target Belajar Harian & Streak" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-orange-500/15 border border-orange-500/30 text-orange-300 text-xs font-bold">
                     <i class="fa-solid fa-fire text-orange-400 animate-pulse"></i>
                     <span id="headerDailyStreak">1 Hari</span>
                 </div>
 
                 <!-- Current Player Rank Badge -->
-                <button onclick="openRankModal()" id="headerRankBadge" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700/80 hover:border-indigo-500/60 transition-all text-xs sm:text-sm">
-                    <span id="headerRankIcon" class="text-amber-500"><i class="fa-solid fa-shield"></i></span>
+                <button onclick="openRankModal()" id="headerRankBadge" class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-800/90 border border-slate-700/80 hover:border-indigo-500/60 transition-all text-xs sm:text-sm">
+                    <span id="headerRankIcon" class="text-amber-500"><i class="fa-solid fa-shield-halved"></i></span>
                     <div class="text-left">
-                        <div id="headerRankName" class="font-bold text-slate-100 leading-none">Bronze</div>
+                        <div id="headerRankName" class="font-bold text-slate-100 leading-none text-xs sm:text-sm">Bronze</div>
                         <div id="headerRankXP" class="text-[10px] text-slate-400 font-medium mt-0.5">0 XP</div>
                     </div>
                 </button>
 
-                <!-- Leaderboard Shortcut -->
-                <button onclick="navigateTo('leaderboard')" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold text-xs sm:text-sm flex items-center gap-2 transition-all">
+                <!-- Desktop-only Shortcuts (Hidden on Mobile because Mobile uses Bottom Nav Bar) -->
+                <button onclick="navigateTo('leaderboard')" class="hidden md:flex px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 font-semibold text-xs sm:text-sm items-center gap-2 transition-all">
                     <i class="fa-solid fa-trophy text-amber-400"></i>
-                    <span class="hidden md:inline">Leaderboard</span>
+                    <span>Leaderboard</span>
                 </button>
 
-                <!-- Unified Hub: Materi, Belajar Kebut & Pusat Karier (Wrapped cleanly so UI is not crowded) -->
-                <button onclick="openLearningCareerHub()" class="p-2.5 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-cyan-600/25 via-indigo-600/25 to-fuchsia-600/25 hover:from-cyan-600/40 hover:to-fuchsia-600/40 border border-indigo-400/40 text-indigo-100 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all shadow-lg shadow-indigo-500/15">
+                <button onclick="openLearningCareerHub()" class="hidden md:flex px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600/25 via-indigo-600/25 to-fuchsia-600/25 hover:from-cyan-600/40 hover:to-fuchsia-600/40 border border-indigo-400/40 text-indigo-100 font-extrabold text-xs sm:text-sm items-center gap-2 transition-all shadow-lg shadow-indigo-500/15">
                     <i class="fa-solid fa-compass text-cyan-300"></i>
                     <span>Pusat Belajar & Karier</span>
-                    <span class="hidden sm:inline-block px-1.5 py-0.5 text-[10px] rounded-md bg-fuchsia-500/30 text-fuchsia-200">5-in-1</span>
                 </button>
 
-                <!-- Arena Ekstra Hub: Duel 1v1, Toko XP, Misi Harian & Buat Soal Sendiri -->
-                <button onclick="openArenaExtraHub()" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-rose-500/20 hover:from-amber-500/35 hover:to-rose-500/35 border border-amber-400/40 text-amber-200 font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all">
-                    <i class="fa-solid fa-swords text-rose-400"></i>
-                    <span class="hidden lg:inline">Arena & Toko</span>
+                <button onclick="openArenaExtraHub()" class="hidden md:flex px-3.5 py-2 rounded-xl bg-gradient-to-r from-amber-500/20 to-rose-500/20 hover:from-amber-500/35 hover:to-rose-500/35 border border-amber-400/40 text-amber-200 font-extrabold text-xs sm:text-sm items-center gap-2 transition-all">
+                    <i class="fa-solid fa-fire-flame-curved text-amber-400"></i>
+                    <span>Arena & Toko</span>
                 </button>
 
                 <!-- Sound Toggle -->
-                <button onclick="toggleSound()" id="soundToggleBtn" title="Suara Efek" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 transition-all">
+                <button onclick="toggleSound()" id="soundToggleBtn" title="Suara Efek" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-300 flex items-center justify-center transition-all shrink-0">
                     <i id="soundIcon" class="fa-solid fa-volume-high"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    <!-- Main Container -->
-    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+    <!-- Mobile & Tablet Bottom Navigation Bar (Prevents Header Crowding on Phones) -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 z-40 glass-card border-t border-slate-800/90 px-2 pt-1.5 safe-bottom">
+        <div class="grid grid-cols-4 gap-1 max-w-md mx-auto">
+            <button onclick="navigateTo('menu')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:text-white active:bg-slate-800/70 transition-colors">
+                <i class="fa-solid fa-house text-base text-indigo-400"></i>
+                <span class="text-[10px] font-bold mt-1">Beranda</span>
+            </button>
+            <button onclick="openLearningCareerHub()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:text-white active:bg-slate-800/70 transition-colors">
+                <i class="fa-solid fa-compass text-base text-cyan-400"></i>
+                <span class="text-[10px] font-bold mt-1">Belajar & CV</span>
+            </button>
+            <button onclick="openArenaExtraHub()" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:text-white active:bg-slate-800/70 transition-colors">
+                <i class="fa-solid fa-fire-flame-curved text-base text-amber-400"></i>
+                <span class="text-[10px] font-bold mt-1">Duel & Toko</span>
+            </button>
+            <button onclick="navigateTo('leaderboard')" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-300 hover:text-white active:bg-slate-800/70 transition-colors">
+                <i class="fa-solid fa-trophy text-base text-yellow-400"></i>
+                <span class="text-[10px] font-bold mt-1">Ranking</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- ==================== MAIN CONTENT CONTAINER ==================== -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-4 py-5 sm:py-7 space-y-6">
 
         <!-- ==================== VIEW 1: MAIN MENU ==================== -->
-        <section id="view-menu" class="space-y-8 animate-pop">
-            
-            <!-- Player Profile & Rank Card -->
-            <div class="glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
-                <div class="absolute -right-12 -top-12 w-48 h-48 bg-indigo-600/20 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -left-12 -bottom-12 w-48 h-48 bg-purple-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-                    <!-- Player Name & Avatar -->
-                    <div class="flex items-center gap-4">
-                        <div id="profileRankEmblem" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-700 to-amber-900 flex items-center justify-center text-3xl sm:text-4xl shadow-xl border border-white/15 shrink-0">
-                            <i class="fa-solid fa-shield-halved text-amber-300"></i>
+        <section id="view-menu" class="space-y-6 animate-pop">
+            <!-- Player Profile & Anti-Malas Control Card -->
+            <div class="glass-card rounded-3xl p-4 sm:p-6 border border-indigo-500/25 shadow-xl space-y-5">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <!-- Left: Emblem & Editable Name -->
+                    <div class="flex items-center gap-3.5 sm:gap-4">
+                        <div id="profileRankEmblem" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-amber-700 to-amber-900 rank-glow-bronze flex items-center justify-center text-3xl sm:text-4xl shadow-xl border-2 border-white/25 shrink-0">
+                            <i class="fa-solid fa-shield-halved text-amber-500"></i>
                         </div>
-                        <div class="space-y-1.5 flex-1">
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <span id="playerEquippedTitleBadge" class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                                    Penjelajah Pemula
-                                </span>
-                                <span id="playerGlobalPos" class="text-xs font-medium text-slate-400">
-                                    Peringkat #12 Dunia
-                                </span>
+                        <div class="space-y-1.5 min-w-0 flex-1">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <span id="playerGlobalPos" class="px-2.5 py-0.5 rounded-full bg-indigo-500/20 border border-indigo-500/40 text-indigo-300 text-[11px] font-extrabold">Peringkat #10 Global</span>
+                                <span id="playerEquippedTitleBadge" class="px-2.5 py-0.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-bold">Penjelajah Pemula</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <input type="text" id="playerNameInput" maxlength="20" placeholder="Masukkan Nama Kamu..." 
-                                    class="bg-slate-900/80 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-1.5 text-base sm:text-lg font-bold text-white outline-none w-48 sm:w-64 transition-colors"
-                                    onchange="savePlayerName(this.value)">
-                                <button onclick="savePlayerName(document.getElementById('playerNameInput').value, true)" class="p-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors" title="Simpan Nama">
-                                    <i class="fa-solid fa-check"></i>
+                                <input id="playerNameInput" type="text" maxlength="22" onchange="savePlayerName(this.value, true)" class="bg-slate-900/80 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-1.5 text-sm sm:text-base font-extrabold text-white w-full max-w-[220px] focus:outline-none" placeholder="Nama Kamu...">
+                                <button onclick="savePlayerName(document.getElementById('playerNameInput').value, true)" title="Simpan Nama" class="w-9 h-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-check text-xs"></i>
                                 </button>
-                            </div>
-                            <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-400">
-                                <span><i class="fa-solid fa-gamepad text-indigo-400 mr-1"></i> Main: <strong id="statGamesPlayed" class="text-slate-200">0</strong></span>
-                                <span><i class="fa-solid fa-fire text-orange-400 mr-1"></i> Max Streak: <strong id="statBestStreak" class="text-slate-200">0</strong></span>
-                                <span><i class="fa-solid fa-bullseye text-emerald-400 mr-1"></i> Akurasi: <strong id="statAccuracy" class="text-slate-200">0%</strong></span>
-                                <span><i class="fa-solid fa-coins text-amber-400 mr-1"></i> Koin Belanja: <strong id="statShopCoins" class="text-amber-300">0</strong></span>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Rank Progress Bar -->
-                    <div class="lg:w-96 bg-slate-900/70 rounded-2xl p-4 border border-slate-800">
-                        <div class="flex items-center justify-between mb-2">
-                            <div>
-                                <span class="text-xs text-slate-400 block">Rank Saat Ini</span>
-                                <span id="cardRankTitle" class="font-extrabold text-lg text-amber-400">Bronze I</span>
-                            </div>
-                            <button onclick="openRankModal()" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 underline underline-offset-2">
-                                Lihat Semua Tier <i class="fa-solid fa-chevron-right text-[10px]"></i>
-                            </button>
+                    <!-- Right: Quick Stats -->
+                    <div class="grid grid-cols-4 gap-2 sm:gap-3">
+                        <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
+                            <div id="statGamesPlayed" class="font-black text-base sm:text-lg text-white">0</div>
+                            <div class="text-[10px] text-slate-400 font-semibold">Main</div>
                         </div>
-                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden p-0.5 border border-slate-700/60">
-                            <div id="rankProgressBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-700" style="width: 15%"></div>
+                        <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
+                            <div id="statAccuracy" class="font-black text-base sm:text-lg text-emerald-400">0%</div>
+                            <div class="text-[10px] text-slate-400 font-semibold">Akurasi</div>
                         </div>
-                        <div class="flex justify-between items-center mt-2 text-[11px] text-slate-400 font-medium">
-                            <span id="currentXPText">0 XP</span>
-                            <span id="nextRankXPText">Butuh 500 XP ke Silver</span>
+                        <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
+                            <div id="statBestStreak" class="font-black text-base sm:text-lg text-orange-400">0</div>
+                            <div class="text-[10px] text-slate-400 font-semibold">Streak</div>
+                        </div>
+                        <div class="p-2.5 sm:p-3 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
+                            <div id="statShopCoins" class="font-black text-base sm:text-lg text-amber-300">100</div>
+                            <div class="text-[10px] text-slate-400 font-semibold">Koin</div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Anti-Malas Belajar Bar: Mode Santai vs Tantangan + Target Harian -->
-                <div class="mt-6 pt-5 border-t border-slate-800/90 grid grid-cols-1 md:grid-cols-2 gap-4 relative z-10">
-                    <!-- Study Mode Switcher -->
-                    <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-slate-800 flex items-center justify-between gap-3">
-                        <div>
-                            <div class="text-xs font-extrabold text-emerald-300 flex items-center gap-1.5">
-                                <i class="fa-solid fa-mug-hot"></i> Mode Belajar
-                            </div>
-                            <p id="studyModeDesc" class="text-[11px] text-slate-400 mt-0.5">
-                                Mode Santai: Tanpa batas waktu, cocok buat yang malas terburu-buru!
-                            </p>
+                <!-- Rank XP Progress + Daily Anti-Malas Target -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-slate-800/80">
+                    <!-- Rank Progress -->
+                    <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span id="cardRankTitle" class="font-extrabold text-lg text-amber-500">Bronze III</span>
+                            <button onclick="openRankModal()" class="text-[11px] font-bold text-indigo-400 hover:text-indigo-300 underline">Info Tier</button>
                         </div>
-                        <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 shrink-0">
-                            <button onclick="setStudyMode('santai')" id="btnModeSantai" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition-all">
-                                Santai
-                            </button>
-                            <button onclick="setStudyMode('tantangan')" id="btnModeTantangan" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">
-                                Timer (+XP)
-                            </button>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="rankProgressBar" class="h-full bg-gradient-to-r from-indigo-500 via-purple-500 to-amber-400 transition-all duration-500" style="width: 5%"></div>
+                        </div>
+                        <div class="flex justify-between text-[11px] font-semibold text-slate-400">
+                            <span id="currentXPText">0 XP</span>
+                            <span id="nextRankXPText">Kurang 500 XP ke Silver</span>
                         </div>
                     </div>
 
-                    <!-- Daily Target Progress -->
-                    <div class="bg-slate-900/80 rounded-2xl p-3.5 border border-slate-800 flex flex-col justify-center">
-                        <div class="flex items-center justify-between text-xs font-bold mb-1.5">
-                            <span class="text-orange-300 flex items-center gap-1.5">
-                                <i class="fa-solid fa-fire text-orange-400"></i> Target Anti-Malas Hari Ini
-                            </span>
-                            <span id="dailyGoalText" class="text-slate-200">0 / 5 Soal</span>
+                    <!-- Anti-Malas Mode & Daily Target -->
+                    <div class="p-3.5 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-1.5 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                                <button id="btnModeSantai" onclick="setStudyMode('santai')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition-all">Santai</button>
+                                <button id="btnModeTantangan" onclick="setStudyMode('tantangan')" class="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all">Timer</button>
+                            </div>
+                            <span id="dailyGoalText" class="text-xs font-extrabold text-orange-300">0 / 5 Soal</span>
                         </div>
-                        <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="dailyGoalBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-500" style="width: 0%"></div>
+                        <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="dailyGoalBar" class="h-full bg-gradient-to-r from-orange-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
                         </div>
-                        <p id="dailyGoalSubtext" class="text-[11px] text-slate-400 mt-1">
-                            Selesaikan 5 soal saja hari ini untuk jaga api streak-mu!
-                        </p>
+                        <div class="flex items-center justify-between text-[11px] text-slate-400">
+                            <span id="dailyGoalSubtext">Selesaikan 5 soal lagi hari ini untuk jaga api streak-mu!</span>
+                        </div>
+                        <p id="studyModeDesc" class="text-[10px] text-emerald-300/90 font-medium">Mode Santai: Tanpa batas waktu, cocok buat yang malas terburu-buru!</p>
                     </div>
                 </div>
             </div>
 
-            <!-- Category Selection Header -->
+            <!-- Category Section Header & Action Shortcuts -->
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
                     <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Pilih Kategori Kuis</h2>
                     <p class="text-sm text-slate-400 mt-1">Pilih jenjang Kuttab, TK - Kuliah atau kategori favoritmu. Akses Duel 1v1, Toko XP, Misi Harian & Simulasi HRD di menu ringkas di samping.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-                    <button onclick="openArenaExtraHub()" class="px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
-                        <i class="fa-solid fa-swords text-rose-400"></i> Duel 1v1, Misi & Toko
+                <div class="grid grid-cols-1 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
+                    <button onclick="openArenaExtraHub()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-200 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
+                        <i class="fa-solid fa-fire-flame-curved text-amber-400"></i> Duel 1v1, Misi & Toko
                     </button>
-                    <button onclick="openLearningCareerHub()" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-indigo-500/40 text-indigo-200 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
+                    <button onclick="openLearningCareerHub()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-indigo-500/40 text-indigo-200 font-bold text-xs sm:text-sm flex items-center gap-2 transition-all">
                         <i class="fa-solid fa-layer-group text-cyan-400"></i> Materi, Kebut & Karier
                     </button>
-                    <button onclick="startQuickRandomQuiz()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition-all">
+                    <button onclick="startQuickRandomQuiz()" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center gap-2 transition-all">
                         <i class="fa-solid fa-shuffle"></i> Tantangan Acak (+20% XP)
                     </button>
                 </div>
             </div>
 
-            <!-- Main Category Cards Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Category 1: Semua Mata Pelajaran (Kuttab, TK - Kuliah) -->
-                <button onclick="openSubCategoryModal('akademik')" class="glass-card glass-card-hover rounded-3xl p-6 text-left group relative overflow-hidden flex flex-col justify-between h-full">
-                    <div class="absolute right-0 top-0 w-32 h-32 bg-blue-500/10 rounded-bl-full pointer-events-none group-hover:bg-blue-500/20 transition-colors"></div>
-                    <div>
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-blue-500/25 mb-5 group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-graduation-cap"></i>
+            <!-- Main 5 Quiz Categories Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <!-- 1. Semua Mata Pelajaran -->
+                <button onclick="openSubCategoryModal('akademik')" class="glass-card glass-card-hover text-left p-5 rounded-3xl border-blue-500/30 flex flex-col justify-between gap-4 group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-blue-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-graduation-cap"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-[11px] font-extrabold">KUTTAB • TK - KULIAH</span>
                         </div>
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300">Kuttab • TK - Kuliah</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-white group-hover:text-blue-300 transition-colors">Semua Mata Pelajaran</h3>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                            Kurikulum Kuttab (Iman & Adab), TK, SD, SMP, SMA (Saintek/Soshum/UTBK), hingga Mata Kuliah Universitas.
-                        </p>
+                        <h3 class="font-extrabold text-lg text-white group-hover:text-blue-300 transition-colors">Semua Mata Pelajaran</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Lengkap dari Kuttab, TK, SD, SMP, SMA (Saintek/Soshum/UTBK) hingga Mata Kuliah Universitas + Intip Materi.</p>
                     </div>
-                    <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-blue-400">
-                        <span>Pilih Jenjang Belajar</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    <div class="flex items-center justify-between text-xs font-extrabold text-blue-400 pt-2 border-t border-slate-800/80">
+                        <span>14 Sub-Topik Jenjang</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </button>
 
-                <!-- Category 2: Pekerjaan & Profesi -->
-                <button onclick="openSubCategoryModal('pekerjaan')" class="glass-card glass-card-hover rounded-3xl p-6 text-left group relative overflow-hidden flex flex-col justify-between h-full">
-                    <div class="absolute right-0 top-0 w-32 h-32 bg-emerald-500/10 rounded-bl-full pointer-events-none group-hover:bg-emerald-500/20 transition-colors"></div>
-                    <div>
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-emerald-500/25 mb-5 group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-briefcase"></i>
+                <!-- 2. Pekerjaan & Profesi -->
+                <button onclick="openSubCategoryModal('pekerjaan')" class="glass-card glass-card-hover text-left p-5 rounded-3xl border-emerald-500/30 flex flex-col justify-between gap-4 group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-briefcase"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-extrabold">6 PROFESI</span>
                         </div>
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">6+ Profesi</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-white group-hover:text-emerald-300 transition-colors">Pekerjaan & Profesi</h3>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                            Uji wawasan seputar Dokter, Programmer/IT, Pengacara, Arsitek, Pilot, hingga Chef Profesional.
-                        </p>
+                        <h3 class="font-extrabold text-lg text-white group-hover:text-emerald-300 transition-colors">Pekerjaan & Profesi</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Uji wawasan dunia kerja: Dokter & Medis, Programmer/IT, Pengacara/Hukum, Arsitek, Pilot, hingga Chef Kuliner.</p>
                     </div>
-                    <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-emerald-400">
-                        <span>Pilih Jenis Pekerjaan</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    <div class="flex items-center justify-between text-xs font-extrabold text-emerald-400 pt-2 border-t border-slate-800/80">
+                        <span>Pilih Bidang Profesi</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </button>
 
-                <!-- Category 3: Pengetahuan Semua Agama -->
-                <button onclick="openSubCategoryModal('agama')" class="glass-card glass-card-hover rounded-3xl p-6 text-left group relative overflow-hidden flex flex-col justify-between h-full">
-                    <div class="absolute right-0 top-0 w-32 h-32 bg-amber-500/10 rounded-bl-full pointer-events-none group-hover:bg-amber-500/20 transition-colors"></div>
-                    <div>
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-amber-500/25 mb-5 group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-hands-praying"></i>
+                <!-- 3. Pengetahuan Semua Agama -->
+                <button onclick="openSubCategoryModal('agama')" class="glass-card glass-card-hover text-left p-5 rounded-3xl border-amber-500/30 flex flex-col justify-between gap-4 group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-amber-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-hands-praying"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-[11px] font-extrabold">6 AGAMA & TOLERANSI</span>
                         </div>
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300">Wawasan & Toleransi</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-white group-hover:text-amber-300 transition-colors">Semua Agama</h3>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                            Pengetahuan umum sejarah, kitab suci, hari besar, dan nilai toleransi Islam, Kristen, Katolik, Hindu, Buddha, & Khonghucu.
-                        </p>
+                        <h3 class="font-extrabold text-lg text-white group-hover:text-amber-300 transition-colors">Pengetahuan Semua Agama</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Pelajari sejarah, kitab suci, hari raya, dan nilai toleransi: Islam, Kristen/Katolik, Hindu, Buddha, & Khonghucu.</p>
                     </div>
-                    <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-amber-400">
+                    <div class="flex items-center justify-between text-xs font-extrabold text-amber-400 pt-2 border-t border-slate-800/80">
                         <span>Pilih Topik Agama</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </button>
 
-                <!-- Category 4: Sport & Olahraga -->
-                <button onclick="openSubCategoryModal('sport')" class="glass-card glass-card-hover rounded-3xl p-6 text-left group relative overflow-hidden flex flex-col justify-between h-full">
-                    <div class="absolute right-0 top-0 w-32 h-32 bg-rose-500/10 rounded-bl-full pointer-events-none group-hover:bg-rose-500/20 transition-colors"></div>
-                    <div>
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-rose-500/25 mb-5 group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-medal"></i>
+                <!-- 4. Sport & Olahraga -->
+                <button onclick="openSubCategoryModal('sport')" class="glass-card glass-card-hover text-left p-5 rounded-3xl border-rose-500/30 flex flex-col justify-between gap-4 group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-pink-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-rose-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-medal"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] font-extrabold">5 CABANG SPORT</span>
                         </div>
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300">5+ Cabang Olahraga</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-white group-hover:text-rose-300 transition-colors">Sport & Olahraga</h3>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed">
-                            Sepak Bola dunia, Bulu Tangkis Indonesia, Bola Basket NBA, Balap MotoGP/F1, hingga Olimpiade & E-Sports.
-                        </p>
+                        <h3 class="font-extrabold text-lg text-white group-hover:text-rose-300 transition-colors">Sport & Olahraga</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Sepak Bola, Bulu Tangkis, Bola Basket NBA/FIBA, MotoGP & Formula 1, hingga Olimpiade & E-Sports.</p>
                     </div>
-                    <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-rose-400">
+                    <div class="flex items-center justify-between text-xs font-extrabold text-rose-400 pt-2 border-t border-slate-800/80">
                         <span>Pilih Cabang Olahraga</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </button>
 
-                <!-- Category 5: Negara & Pengetahuan Dunia -->
-                <button onclick="openSubCategoryModal('negara')" class="glass-card glass-card-hover rounded-3xl p-6 text-left group relative overflow-hidden flex flex-col justify-between h-full md:col-span-2 lg:col-span-2">
-                    <div class="absolute right-0 top-0 w-44 h-44 bg-purple-500/10 rounded-bl-full pointer-events-none group-hover:bg-purple-500/20 transition-colors"></div>
-                    <div>
-                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-purple-500/25 mb-5 group-hover:scale-110 transition-transform">
-                            <i class="fa-solid fa-earth-asia"></i>
+                <!-- 5. Negara & Dunia -->
+                <button onclick="openSubCategoryModal('negara')" class="glass-card glass-card-hover text-left p-5 rounded-3xl border-purple-500/30 flex flex-col justify-between gap-4 group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-purple-500 to-violet-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-purple-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-earth-asia"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-purple-500/20 text-purple-300 text-[11px] font-extrabold">WAWASAN DUNIA</span>
                         </div>
-                        <div class="flex items-center gap-2 mb-1.5">
-                            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300">Geografi & Budaya Global</span>
-                        </div>
-                        <h3 class="text-xl font-extrabold text-white group-hover:text-purple-300 transition-colors">Negara & Pengetahuan Dunia</h3>
-                        <p class="text-xs sm:text-sm text-slate-400 mt-2 leading-relaxed max-w-xl">
-                            Tebak ibu kota negara, bendera & julukan negara, sungai terpanjang, gunung tertinggi, keajaiban dunia, serta budaya & kuliner khas mancanegara.
-                        </p>
+                        <h3 class="font-extrabold text-lg text-white group-hover:text-purple-300 transition-colors">Negara & Pengetahuan Dunia</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Tebak Ibu Kota negara dunia, gunung tertinggi, sungai terpanjang, landmark bersejarah, hingga kuliner khas.</p>
                     </div>
-                    <div class="mt-5 pt-4 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-purple-400">
-                        <span>Jelajahi Kuis Dunia</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    <div class="flex items-center justify-between text-xs font-extrabold text-purple-400 pt-2 border-t border-slate-800/80">
+                        <span>Jelajahi Negara Dunia</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </div>
+                </button>
+
+                <!-- 6. Bonus Card: Pusat Belajar & Karier -->
+                <button onclick="openLearningCareerHub()" class="glass-card glass-card-hover text-left p-5 rounded-3xl border-cyan-500/30 bg-gradient-to-br from-cyan-950/40 via-slate-900/70 to-fuchsia-950/30 flex flex-col justify-between gap-4 group">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center text-2xl text-white shadow-lg shadow-cyan-500/30 group-hover:scale-110 transition-transform">
+                                <i class="fa-solid fa-compass"></i>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-[11px] font-extrabold">3-IN-1 HUB</span>
+                        </div>
+                        <h3 class="font-extrabold text-lg text-white group-hover:text-cyan-300 transition-colors">Materi, Kebut & Karier</h3>
+                        <p class="text-xs text-slate-400 leading-relaxed">Baca rangkuman materi bebas kuis, Belajar Kebut Kurikulum 2026/2027, serta Generator CV ATS & Simulasi Interview HRD.</p>
+                    </div>
+                    <div class="flex items-center justify-between text-xs font-extrabold text-cyan-400 pt-2 border-t border-slate-800/80">
+                        <span>Buka Pusat Belajar</span>
+                        <i class="fa-solid fa-arrow-right"></i>
                     </div>
                 </button>
             </div>
         </section>
 
         <!-- ==================== VIEW 2: QUIZ ARENA ==================== -->
-        <section id="view-quiz" class="hidden max-w-3xl mx-auto space-y-6 animate-pop">
-            <!-- Quiz Top Status Bar -->
-            <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <section id="view-quiz" class="hidden max-w-3xl mx-auto space-y-5 animate-pop">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 border-indigo-500/30">
                 <div class="flex items-center gap-3">
-                    <button onclick="confirmQuitQuiz()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-500/20 hover:text-rose-400 border border-slate-700 flex items-center justify-center text-slate-300 transition-colors" title="Keluar Kuis">
-                        <i class="fa-solid fa-xmark"></i>
+                    <button onclick="confirmQuitQuiz()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-600/30 border border-slate-700 text-slate-300 hover:text-rose-300 flex items-center justify-center transition-colors" title="Keluar Kuis">
+                        <i class="fa-solid fa-arrow-left"></i>
                     </button>
                     <div>
-                        <div class="flex items-center gap-2">
-                            <span id="quizCategoryTag" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-500/20 text-indigo-300">Kategori</span>
-                            <span id="quizSubTag" class="text-xs font-semibold text-slate-300 truncate max-w-[160px] sm:max-w-[260px]">Sub-topik</span>
-                        </div>
-                        <div class="text-xs text-slate-400 mt-0.5">
-                            Pertanyaan <span id="questionCurrentNum" class="font-bold text-white">1</span> dari <span id="questionTotalNum" class="font-bold text-white">10</span>
-                        </div>
+                        <div id="quizCategoryTag" class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400">Kategori</div>
+                        <div id="quizSubTag" class="text-xs sm:text-sm font-bold text-white">Sub-Topik</div>
                     </div>
                 </div>
 
-                <!-- Live Score & Streak -->
-                <div class="flex items-center gap-3">
-                    <div id="quizStreakBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs font-extrabold animate-bounce">
-                        <i class="fa-solid fa-fire text-orange-400"></i> <span id="quizStreakCount">2</span>x Streak
+                <div class="flex items-center gap-2.5">
+                    <div id="quizStreakBadge" class="hidden items-center gap-1 px-2.5 py-1 rounded-xl bg-orange-500/20 border border-orange-500/40 text-orange-300 text-xs font-extrabold">
+                        <i class="fa-solid fa-fire text-orange-400"></i> <span id="quizStreakCount">2</span>x
                     </div>
-                    <div class="px-3.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-right">
-                        <div class="text-[10px] text-slate-400 uppercase font-bold">Skor XP</div>
-                        <div id="quizLiveScore" class="text-sm sm:text-base font-extrabold text-amber-400">0</div>
+                    <div class="px-3 py-1.5 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-extrabold">
+                        <span id="quizLiveScore">0</span> XP
                     </div>
                 </div>
             </div>
 
-            <!-- Timer Bar + Lifelines (Bantuan Belajar) -->
-            <div class="space-y-3">
-                <div class="space-y-1.5">
-                    <div class="flex justify-between items-center text-xs font-bold">
-                        <span class="text-slate-400">Status Waktu</span>
-                        <span id="timerText" class="flex items-center gap-1.5 text-emerald-400">
-                            <i class="fa-solid fa-mug-hot"></i> Mode Santai (Tanpa Timer)
-                        </span>
-                    </div>
-                    <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-500 to-teal-400 transition-all duration-200" style="width: 100%"></div>
+            <!-- Question & Timer Card -->
+            <div class="glass-card rounded-3xl p-5 sm:p-7 space-y-5 border-slate-800 shadow-2xl">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-slate-400">Soal <span id="questionCurrentNum" class="text-white">1</span> / <span id="questionTotalNum">10</span></span>
+                    <span id="questionDifficultyBadge" class="px-2.5 py-0.5 rounded-lg bg-indigo-500/20 text-indigo-300 text-[11px] font-bold">Topik</span>
+                    <div id="timerText" class="flex items-center gap-1.5 text-amber-400 font-extrabold text-sm">
+                        <i class="fa-regular fa-clock"></i> <span id="timerSeconds">20</span>s
                     </div>
                 </div>
 
-                <!-- 3 Anti-Malas Lifelines (Bantuan Belajar) -->
-                <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900/70 p-2.5 rounded-2xl border border-slate-800/80">
-                    <span class="text-[11px] font-bold text-slate-400 pl-1">
-                        <i class="fa-solid fa-wand-magic-sparkles text-indigo-400 mr-1"></i> Bantuan Belajar:
-                    </span>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="useLifeline5050()" id="btnLifeline5050" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 disabled:opacity-40 disabled:pointer-events-none border border-indigo-500/30 text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition-all" title="Hapus 2 jawaban yang salah">
-                            <i class="fa-solid fa-scissors"></i> 50:50 (<span id="count5050">2</span>)
-                        </button>
-                        <button onclick="useLifelineClue()" id="btnLifelineClue" class="px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/30 disabled:opacity-40 disabled:pointer-events-none border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition-all" title="Lihat trik ingatan / konsep kunci tanpa membocorkan jawaban">
-                            <i class="fa-solid fa-lightbulb"></i> Trik Ingat (<span id="countClue">2</span>)
-                        </button>
-                        <button onclick="useLifelineTime()" id="btnLifelineTime" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 disabled:opacity-40 disabled:pointer-events-none border border-emerald-500/30 text-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-all" title="Tambah +15 detik waktu berpikir">
-                            <i class="fa-solid fa-hourglass-half"></i> +15 Detik (<span id="countTime">2</span>)
-                        </button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Question Card -->
-            <div id="questionCard" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 shadow-2xl">
-                <div class="space-y-3">
-                    <span id="questionDifficultyBadge" class="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-slate-800 text-slate-300">
-                        Tingkat: Menengah
-                    </span>
-                    <h3 id="questionText" class="text-lg sm:text-2xl font-bold text-white leading-snug">
-                        Memuat pertanyaan...
-                    </h3>
-                    <!-- Clue Box (Hidden until Clue lifeline used) -->
-                    <div id="questionClueBox" class="hidden rounded-2xl p-3.5 bg-amber-500/15 border border-amber-500/40 text-amber-200 text-xs sm:text-sm flex items-start gap-2.5 animate-pop">
-                        <i class="fa-solid fa-lightbulb text-amber-400 text-base mt-0.5"></i>
-                        <div>
-                            <span class="font-extrabold block text-amber-300">Jembatan Keledai / Petunjuk Konsep:</span>
-                            <span id="questionClueText"></span>
-                        </div>
-                    </div>
+                <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
+                    <div id="timerProgressBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-200" style="width: 100%"></div>
                 </div>
 
-                <!-- Answer Options Grid -->
-                <div id="optionsContainer" class="grid grid-cols-1 gap-3.5">
-                    <!-- Buttons injected by JS -->
+                <h3 id="questionText" class="text-lg sm:text-xl font-extrabold text-white leading-snug">Memuat pertanyaan...</h3>
+
+                <!-- Lifelines / Bantuan Belajar -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="btnLifeline5050" onclick="useLifeline5050()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-indigo-600/30 disabled:opacity-40 border border-slate-700 text-xs font-bold text-indigo-300 flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-star-half-stroke"></i> 50:50 (<span id="count5050">2</span>)
+                    </button>
+                    <button id="btnLifelineClue" onclick="useLifelineClue()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-amber-600/30 disabled:opacity-40 border border-slate-700 text-xs font-bold text-amber-300 flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-lightbulb"></i> Trik Ingat (<span id="countClue">2</span>)
+                    </button>
+                    <button id="btnLifelineTime" onclick="useLifelineTime()" class="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-emerald-600/30 disabled:opacity-40 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center gap-1.5 transition-all">
+                        <i class="fa-solid fa-stopwatch"></i> +15 Detik (<span id="countTime">2</span>)
+                    </button>
                 </div>
 
-                <!-- Explanation & Next Button Banner (Hidden until answered) -->
-                <div id="feedbackBanner" class="hidden rounded-2xl p-4 sm:p-5 border transition-all animate-pop">
+                <!-- Clue Box -->
+                <div id="questionClueBox" class="hidden p-3 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-xs text-amber-200 flex items-start gap-2">
+                    <i class="fa-solid fa-lightbulb text-amber-400 mt-0.5"></i>
+                    <span><strong>Jembatan Keledai:</strong> <span id="questionClueText"></span></span>
+                </div>
+
+                <!-- Options Container -->
+                <div id="optionsContainer" class="space-y-2.5"></div>
+
+                <!-- Answer Explanation & Next Button -->
+                <div id="feedbackBanner" class="hidden p-4 rounded-2xl border space-y-3 animate-pop">
                     <div class="flex items-start gap-3">
-                        <div id="feedbackIcon" class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0 mt-0.5"></div>
-                        <div class="flex-1 space-y-2">
-                            <h4 id="feedbackTitle" class="font-extrabold text-base">Benar!</h4>
+                        <div id="feedbackIcon" class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-lg shrink-0 mt-0.5">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="space-y-1 flex-1">
+                            <div id="feedbackTitle" class="font-extrabold text-base text-emerald-300">Tepat Sekali!</div>
                             <p id="feedbackExplanation" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
-                            <div id="feedbackTrickBox" class="rounded-xl p-2.5 bg-slate-900/80 border border-indigo-500/30 text-xs text-indigo-200 flex items-start gap-2">
-                                <i class="fa-solid fa-brain text-indigo-400 mt-0.5"></i>
-                                <span><strong class="text-indigo-300">Trik Anti-Lupa:</strong> <span id="feedbackTrickText"></span></span>
+                            <div class="text-xs text-amber-300 pt-1">
+                                <i class="fa-solid fa-key mr-1"></i> <strong>Trik Anti-Lupa:</strong> <span id="feedbackTrickText"></span>
                             </div>
                         </div>
                     </div>
-                    <div class="mt-4 flex justify-end">
-                        <button onclick="nextQuestion()" id="nextQuestionBtn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 flex items-center gap-2 transition-all">
-                            Lanjut <i class="fa-solid fa-arrow-right"></i>
+                    <div class="flex justify-end">
+                        <button id="nextQuestionBtn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm flex items-center gap-2 transition-all">
+                            Soal Berikutnya <i class="fa-solid fa-arrow-right"></i>
                         </button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== VIEW 3: QUIZ RESULTS ==================== -->
-        <section id="view-result" class="hidden max-w-2xl mx-auto animate-pop">
-            <div class="glass-card rounded-3xl p-6 sm:p-10 text-center space-y-6 relative overflow-hidden">
-                <div class="absolute inset-0 bg-gradient-to-b from-indigo-500/10 via-transparent to-purple-500/10 pointer-events-none"></div>
-                
-                <!-- Rank Up Alert Banner (if ranked up) -->
-                <div id="rankUpCelebration" class="hidden bg-gradient-to-r from-amber-500/20 via-yellow-500/30 to-amber-500/20 border border-amber-400/50 rounded-2xl p-4 animate-bounce">
-                    <div class="text-xs font-extrabold uppercase tracking-widest text-amber-300">🎉 Selamat! Naik Peringkat! 🎉</div>
-                    <div id="newRankUnlockedText" class="text-xl sm:text-2xl font-black text-white mt-1">Silver I</div>
+        <!-- ==================== VIEW 3: QUIZ RESULT ==================== -->
+        <section id="view-result" class="hidden max-w-2xl mx-auto space-y-5 animate-pop">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 text-center space-y-5 border-indigo-500/30 shadow-2xl">
+                <div id="rankUpCelebration" class="hidden p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 via-orange-500/20 to-rose-500/20 border border-amber-400/50 animate-bounce">
+                    <div class="text-xs font-extrabold uppercase tracking-wider text-amber-300">🎉 NAIK PERINGKAT BARU!</div>
+                    <div id="newRankUnlockedText" class="text-xl font-black text-white">SILVER!</div>
                 </div>
 
-                <div class="w-20 h-20 mx-auto rounded-3xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-4xl text-white shadow-xl shadow-indigo-500/30">
-                    <i id="resultTrophyIcon" class="fa-solid fa-trophy"></i>
+                <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-3xl text-white shadow-xl">
+                    <i class="fa-solid fa-trophy"></i>
                 </div>
-
                 <div>
-                    <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-black text-white">Kuis Selesai!</h2>
-                    <p id="resultSubheadline" class="text-sm text-slate-400 mt-1">Luar biasa! Pengetahuanmu semakin luas.</p>
+                    <h2 id="resultHeadline" class="text-2xl sm:text-3xl font-extrabold text-white">Kerja Bagus!</h2>
+                    <p id="resultSubheadline" class="text-xs sm:text-sm text-slate-400 mt-1">Terus berlatih untuk meraih gelar Mythic Legend.</p>
                 </div>
 
-                <!-- Score Summary Grid -->
-                <div class="grid grid-cols-3 gap-3 sm:gap-4">
-                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
-                        <div class="text-xs text-slate-400">Jawaban Benar</div>
-                        <div id="resultCorrectCount" class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1">8/10</div>
+                <div class="grid grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div id="resultCorrectCount" class="text-xl sm:text-2xl font-black text-emerald-400">0/10</div>
+                        <div class="text-[11px] text-slate-400 font-semibold">Jawaban Benar</div>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
-                        <div class="text-xs text-slate-400">Total XP Didapat</div>
-                        <div id="resultEarnedXP" class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1">+450</div>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div id="resultEarnedXP" class="text-xl sm:text-2xl font-black text-amber-400">+0</div>
+                        <div class="text-[11px] text-slate-400 font-semibold">XP Didapat</div>
                     </div>
-                    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-3.5">
-                        <div class="text-xs text-slate-400">Streak Terbaik</div>
-                        <div id="resultMaxStreak" class="text-xl sm:text-2xl font-extrabold text-orange-400 mt-1">5x</div>
-                    </div>
-                </div>
-
-                <!-- Updated Rank Progress -->
-                <div class="bg-slate-900/70 rounded-2xl p-4 border border-slate-800 text-left">
-                    <div class="flex justify-between items-center text-xs font-bold mb-2">
-                        <span id="resultCurrentRankLabel" class="text-indigo-300">Rank: Bronze I</span>
-                        <span id="resultTotalXPLabel" class="text-slate-300">Total: 450 XP</span>
-                    </div>
-                    <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                        <div id="resultProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-pink-500 transition-all duration-1000" style="width: 40%"></div>
+                    <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800">
+                        <div id="resultMaxStreak" class="text-xl sm:text-2xl font-black text-orange-400">0x</div>
+                        <div class="text-[11px] text-slate-400 font-semibold">Streak Terbaik</div>
                     </div>
                 </div>
 
-                <!-- Review Wrong Answers Section (Anti-Malas Learning Summary) -->
-                <div id="wrongReviewContainer" class="hidden text-left space-y-3 bg-slate-900/70 rounded-2xl p-4 border border-rose-500/30">
+                <div class="p-4 rounded-2xl bg-slate-900/70 border border-slate-800 space-y-2 text-left">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span id="resultCurrentRankLabel" class="text-indigo-300">Rank: Bronze III</span>
+                        <span id="resultTotalXPLabel" class="text-slate-300">Total: 0 XP</span>
+                    </div>
+                    <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                        <div id="resultProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-amber-400" style="width: 10%"></div>
+                    </div>
+                </div>
+
+                <!-- Wrong Answers Review -->
+                <div id="wrongReviewContainer" class="hidden text-left space-y-2.5 pt-2">
                     <div class="flex items-center justify-between">
-                        <h4 class="text-xs sm:text-sm font-extrabold text-rose-300 flex items-center gap-2">
-                            <i class="fa-solid fa-book-open-reader"></i> Catatan Belajar: Evaluasi Jawaban Salah
-                        </h4>
-                        <span id="wrongReviewCount" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300">0 Soal</span>
+                        <h3 class="text-sm font-extrabold text-rose-300"><i class="fa-solid fa-book-medical mr-1.5"></i>Catatan Evaluasi (Anti-Lupa)</h3>
+                        <span id="wrongReviewCount" class="text-[11px] font-bold text-slate-400">0 Soal</span>
                     </div>
-                    <div id="wrongReviewList" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
-                        <!-- Wrong items injected by JS -->
-                    </div>
+                    <div id="wrongReviewList" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
                 </div>
 
-                <!-- Action Buttons -->
                 <div class="flex flex-col sm:flex-row gap-3 pt-2">
-                    <button onclick="replaySameQuiz()" class="flex-1 py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-500/30 transition-all flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-rotate-right"></i> Main Lagi Topik Ini
+                    <button onclick="replaySameQuiz()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
+                        <i class="fa-solid fa-rotate-right"></i> Main Lagi
                     </button>
-                    <button onclick="navigateTo('leaderboard')" class="flex-1 py-3 px-5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                    <button onclick="navigateTo('leaderboard')" class="flex-1 py-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
                         <i class="fa-solid fa-trophy"></i> Cek Leaderboard
                     </button>
-                    <button onclick="navigateTo('menu')" class="flex-1 py-3 px-5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm transition-all flex items-center justify-center gap-2">
+                    <button onclick="navigateTo('menu')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition-all">
                         <i class="fa-solid fa-house"></i> Menu Utama
                     </button>
                 </div>
@@ -569,810 +567,450 @@
         </section>
 
         <!-- ==================== VIEW 4: LEADERBOARD ==================== -->
-        <section id="view-leaderboard" class="hidden max-w-4xl mx-auto space-y-6 animate-pop">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <section id="view-leaderboard" class="hidden max-w-4xl mx-auto space-y-5 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white flex items-center gap-2.5">
-                        <i class="fa-solid fa-trophy text-amber-400"></i> Papan Peringkat Global
-                    </h2>
-                    <p class="text-xs sm:text-sm text-slate-400 mt-1">Kumpulkan XP dari setiap kuis untuk menembus posisi puncak Mythic Legend!</p>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Papan Peringkat Global</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Kumpulkan XP dari kuis, membaca materi, dan duel untuk menembus Mythic Legend!</p>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="openRankModal()" class="px-4 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold transition-all">
-                        <i class="fa-solid fa-layer-group mr-1"></i> Info Tier Rank
-                    </button>
-                    <button onclick="navigateTo('menu')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all">
-                        <i class="fa-solid fa-arrow-left mr-1"></i> Menu Utama
-                    </button>
+                <div class="flex items-center gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800">
+                    <button id="lbFilterAll" onclick="filterLeaderboard('all')" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Semua</button>
+                    <button id="lbFilterPelajar" onclick="filterLeaderboard('pelajar')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white">Pelajar</button>
+                    <button id="lbFilterMahasiswa" onclick="filterLeaderboard('mahasiswa')" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white">Mahasiswa</button>
                 </div>
             </div>
 
             <!-- Top 3 Podium -->
-            <div id="podiumContainer" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-4 pb-2">
-                <!-- Podium injected by JS -->
-            </div>
+            <div id="podiumContainer" class="grid grid-cols-3 gap-2 sm:gap-4 items-end pt-4 px-2"></div>
 
-            <!-- Full Leaderboard Table -->
-            <div class="glass-card rounded-3xl overflow-hidden">
-                <div class="p-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
-                    <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Klasemen Pemain</span>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="filterLeaderboard('all')" id="lbFilterAll" class="px-3 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white">Semua</button>
-                        <button onclick="filterLeaderboard('pelajar')" id="lbFilterPelajar" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white">Pelajar TK-SMA</button>
-                        <button onclick="filterLeaderboard('mahasiswa')" id="lbFilterMahasiswa" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-400 hover:text-white">Mahasiswa & Umum</button>
-                    </div>
-                </div>
-                <div class="divide-y divide-slate-800/80" id="leaderboardList">
-                    <!-- Rows injected by JS -->
-                </div>
-            </div>
+            <!-- Full Ranking List -->
+            <div id="leaderboardList" class="glass-card rounded-3xl divide-y divide-slate-800/80 overflow-hidden border-slate-800"></div>
         </section>
 
-        <!-- ==================== VIEW 5: POJOK MATERI PEMBELAJARAN (DI LUAR QUIZ) ==================== -->
-        <section id="view-materi" class="hidden max-w-6xl mx-auto space-y-6 animate-pop">
-            <!-- Top Header -->
-            <div class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 border-cyan-500/30 relative overflow-hidden">
-                <div class="absolute -right-10 -top-10 w-40 h-40 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="space-y-1.5 relative z-10">
-                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-extrabold">
-                        <i class="fa-solid fa-graduation-cap"></i> PERPUSTAKAAN RINGKAS ANTI-MALAS
-                    </div>
+        <!-- ==================== VIEW 5: POJOK MATERI BELAJAR ==================== -->
+        <section id="view-materi" class="hidden space-y-5 animate-pop">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-400">PERPUSTAKAAN ANTI-MALAS</span>
                     <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Pojok Materi Pembelajaran</h2>
-                    <p class="text-xs sm:text-sm text-slate-400 max-w-2xl">
-                        Baca rangkuman konsep inti, rumus cepat, adab, hingga jembatan keledai sebelum atau tanpa perlu ikut kuis. Selesaikan bacaan untuk klaim <span class="text-amber-300 font-bold">+25 XP Belajar</span>!
-                    </p>
+                    <p class="text-xs sm:text-sm text-slate-400">Baca ringkasan materi di luar kuis & klaim +25 XP per modul selesai.</p>
                 </div>
-                <div class="flex flex-wrap items-center gap-2.5 shrink-0 relative z-10">
-                    <div class="px-3.5 py-2 rounded-xl bg-slate-900/90 border border-slate-800 text-xs font-bold text-slate-300">
-                        <i class="fa-solid fa-circle-check text-emerald-400 mr-1.5"></i> Materi Dibaca: <span id="materiReadCounter" class="text-white">0</span> Modul
-                    </div>
-                    <button onclick="navigateTo('menu')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all flex items-center gap-1.5">
-                        <i class="fa-solid fa-arrow-left"></i> Menu Utama
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-extrabold">
+                        Selesai: <span id="materiReadCounter">0</span> Modul
+                    </span>
+                    <button onclick="navigateTo('menu')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                        <i class="fa-solid fa-house mr-1"></i> Beranda
                     </button>
                 </div>
             </div>
 
-            <!-- Search & Jenjang Filter Tabs -->
-            <div class="space-y-3">
-                <div class="flex flex-col sm:flex-row gap-3">
-                    <div class="relative flex-1">
-                        <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" id="materiSearchInput" oninput="renderMateriCatalog()" placeholder="Cari materi pelajaran, rumus, adab kuttab, coding, hukum, atau olahraga..."
-                            class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-800 focus:border-cyan-500 text-sm text-white placeholder-slate-500 outline-none transition-colors">
-                    </div>
+            <!-- Filter Tabs & Search -->
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5">
+                    <button data-filter="ALL" onclick="setMateriFilter('ALL')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-600 text-white">Semua Jenjang</button>
+                    <button data-filter="KUTTAB" onclick="setMateriFilter('KUTTAB')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">Kuttab</button>
+                    <button data-filter="TK" onclick="setMateriFilter('TK')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">TK</button>
+                    <button data-filter="SD" onclick="setMateriFilter('SD')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">SD</button>
+                    <button data-filter="SMP" onclick="setMateriFilter('SMP')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">SMP</button>
+                    <button data-filter="SMA" onclick="setMateriFilter('SMA')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">SMA / UTBK</button>
+                    <button data-filter="KULIAH" onclick="setMateriFilter('KULIAH')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">Kuliah</button>
+                    <button data-filter="UMUM" onclick="setMateriFilter('UMUM')" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 border border-slate-800">Umum</button>
                 </div>
-
-                <!-- Level Filter Pills -->
-                <div id="materiFilterTabs" class="flex flex-wrap gap-2">
-                    <button onclick="setMateriFilter('ALL')" data-filter="ALL" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-extrabold bg-cyan-600 text-white transition-all">Semua Jenjang</button>
-                    <button onclick="setMateriFilter('KUTTAB')" data-filter="KUTTAB" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">🕌 Kuttab</button>
-                    <button onclick="setMateriFilter('TK')" data-filter="TK" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">🧸 TK</button>
-                    <button onclick="setMateriFilter('SD')" data-filter="SD" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">🎒 SD</button>
-                    <button onclick="setMateriFilter('SMP')" data-filter="SMP" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">📘 SMP</button>
-                    <button onclick="setMateriFilter('SMA')" data-filter="SMA" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">🎓 SMA / UTBK</button>
-                    <button onclick="setMateriFilter('KULIAH')" data-filter="KULIAH" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">🏛️ Kuliah</button>
-                    <button onclick="setMateriFilter('UMUM')" data-filter="UMUM" class="materi-tab px-3.5 py-2 rounded-xl text-xs font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">🌍 Profesi, Agama & Dunia</button>
-                </div>
+                <input id="materiSearchInput" type="text" oninput="renderMateriCatalog()" placeholder="Cari rumus, adab, coding..." class="bg-slate-900/90 border border-slate-800 focus:border-cyan-500 rounded-xl px-3.5 py-2 text-xs text-white w-full md:w-64 focus:outline-none">
             </div>
 
-            <!-- Materi Cards Grid -->
-            <div id="materiCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Study Modules injected by JS -->
-            </div>
+            <div id="materiCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </section>
 
-        <!-- ==================== VIEW 6: SISTEM BELAJAR KEBUT KURIKULUM 2026/2027 ==================== -->
-        <section id="view-kebut" class="hidden max-w-6xl mx-auto space-y-6 animate-pop">
-            <!-- Hero Banner Kurikulum 2026/2027 -->
-            <div class="glass-card rounded-3xl p-5 sm:p-8 border-fuchsia-500/40 relative overflow-hidden">
-                <div class="absolute -right-12 -top-12 w-56 h-56 bg-fuchsia-600/20 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -left-12 -bottom-12 w-48 h-48 bg-rose-600/20 rounded-full blur-3xl pointer-events-none"></div>
-
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
-                    <div class="space-y-2 max-w-2xl">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-500/20 border border-fuchsia-500/40 text-fuchsia-200 text-xs font-extrabold">
-                            <i class="fa-solid fa-bolt-lightning text-amber-300"></i> SISTEM KEBUT SEMALAM (SKS) • KURIKULUM 2026/2027
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white tracking-tight">
-                            Belajar Kebut Kurikulum Nasional & Kampus 2026/2027
-                        </h2>
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            Dirancang khusus sesuai pembaruan <strong>Kurikulum 2026/2027</strong> (<em>Deep Learning / Pembelajaran Mendalam</em>, <strong>Koding & Kecerdasan Artifisial (AI)</strong>, Literasi Finansial, Kurikulum Kuttab 26/27, hingga Kampus Berdampak). Kuasai 1 bab hanya dalam <strong>3 Menit</strong> lewat 3 tahap kebut!
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                        <div class="px-4 py-2.5 rounded-2xl bg-slate-900/90 border border-fuchsia-500/30 text-xs">
-                            <div class="text-slate-400">Paket Kebut Selesai</div>
-                            <div class="font-black text-base text-fuchsia-300"><span id="kebutCompletedCount">0</span> / 7 Paket</div>
-                        </div>
-                        <button onclick="navigateTo('menu')" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition-all flex items-center gap-1.5">
-                            <i class="fa-solid fa-arrow-left"></i> Menu Utama
-                        </button>
-                    </div>
+        <!-- ==================== VIEW 6: SISTEM BELAJAR KEBUT 2026/2027 ==================== -->
+        <section id="view-kebut" class="hidden space-y-5 animate-pop">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-fuchsia-400">SKS SPRINT MODE</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Belajar Kebut Kurikulum 2026/2027</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">3 Fase Kilat (Intisari 60s → Flash Drill → Ujian Kebut) berhadiah +150 XP!</p>
                 </div>
-
-                <!-- 3-Step Kebut Workflow Indicator -->
-                <div class="mt-6 pt-5 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-3 relative z-10">
-                    <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-300 font-black text-sm flex items-center justify-center shrink-0">1</div>
-                        <div>
-                            <div class="text-xs font-extrabold text-white">Intisari 60 Detik</div>
-                            <div class="text-[11px] text-slate-400">Peta konsep & rumus inti 2026/2027</div>
-                        </div>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-cyan-500/20 text-cyan-300 font-black text-sm flex items-center justify-center shrink-0">2</div>
-                        <div>
-                            <div class="text-xs font-extrabold text-white">Flash Drill Kilat</div>
-                            <div class="text-[11px] text-slate-400">Kartu hafalan cepat anti-blank</div>
-                        </div>
-                    </div>
-                    <div class="p-3 rounded-2xl bg-slate-900/80 border border-slate-800 flex items-center gap-3">
-                        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-300 font-black text-sm flex items-center justify-center shrink-0">3</div>
-                        <div>
-                            <div class="text-xs font-extrabold text-white">Tes Kebut (+150 XP)</div>
-                            <div class="text-[11px] text-slate-400">5 soal HOTS & bonus XP instan</div>
-                        </div>
-                    </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-3 py-2 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 text-xs font-extrabold">
+                        Tuntas: <span id="kebutCompletedCount">0 / 6</span>
+                    </span>
+                    <button onclick="navigateTo('menu')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                        <i class="fa-solid fa-house mr-1"></i> Beranda
+                    </button>
                 </div>
             </div>
 
-            <!-- Paket Belajar Kebut Grid (Catalog View) -->
-            <div id="kebutCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-                <!-- Sprint Packages injected by JS -->
-            </div>
+            <div id="kebutCatalogGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
 
-            <!-- Active Sprint Workspace (Hidden until a Kebut Package is started) -->
-            <div id="kebutActiveWorkspace" class="hidden glass-card rounded-3xl p-5 sm:p-8 border-fuchsia-500/50 space-y-6 shadow-2xl">
-                <!-- Top Sprint Progress Header -->
-                <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800">
-                    <div class="flex items-center gap-3">
-                        <button onclick="exitKebutSession()" class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 flex items-center justify-center transition-colors" title="Kembali ke Daftar Paket Kebut">
-                            <i class="fa-solid fa-arrow-left"></i>
-                        </button>
-                        <div>
-                            <span id="kebutActiveLevelBadge" class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-fuchsia-500/20 text-fuchsia-300">KURIKULUM 2026/2027</span>
-                            <h3 id="kebutActiveTitle" class="text-base sm:text-xl font-extrabold text-white mt-0.5">Judul Paket Kebut</h3>
-                        </div>
+            <!-- Active Kebut Sprint Workspace -->
+            <div id="kebutActiveWorkspace" class="hidden glass-card rounded-3xl p-5 sm:p-6 border-fuchsia-500/40 space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+                    <div>
+                        <span id="kebutActiveLevelBadge" class="text-[10px] font-extrabold uppercase tracking-wider text-fuchsia-300">KURIKULUM 2026/2027</span>
+                        <h3 id="kebutActiveTitle" class="text-lg sm:text-xl font-extrabold text-white">Judul Paket Kebut</h3>
                     </div>
-                    <div class="flex items-center gap-2">
-                        <span id="kebutStagePill1" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950">1. Intisari</span>
-                        <span id="kebutStagePill2" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">2. Flash Drill</span>
-                        <span id="kebutStagePill3" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">3. Ujian Kebut</span>
-                    </div>
+                    <button onclick="exitKebutSession()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-xs font-bold text-slate-300">
+                        <i class="fa-solid fa-xmark mr-1"></i> Batal
+                    </button>
                 </div>
 
-                <!-- STAGE 1: 60-SECOND INTISARI -->
-                <div id="kebutStage1View" class="space-y-5">
-                    <div class="flex items-center justify-between bg-amber-500/10 border border-amber-500/30 rounded-2xl p-3.5">
-                        <div class="flex items-center gap-2.5 text-xs sm:text-sm font-bold text-amber-200">
-                            <i class="fa-solid fa-stopwatch text-amber-400 text-lg animate-pulse"></i>
-                            <span>Baca & pahami 3 poin inti Kurikulum 2026/2027 ini sebelum waktu habis!</span>
-                        </div>
-                        <div id="kebutCountdownDisplay" class="px-3 py-1 rounded-xl bg-slate-950 text-amber-300 font-black text-sm shrink-0">
-                            01:00
-                        </div>
-                    </div>
+                <!-- 3 Stage Pills -->
+                <div class="flex flex-wrap gap-2">
+                    <span id="kebutStagePill1" class="px-3 py-1 rounded-xl text-xs font-extrabold bg-fuchsia-500 text-white">1. Intisari 60 Detik</span>
+                    <span id="kebutStagePill2" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">2. Flash Drill Kilat</span>
+                    <span id="kebutStagePill3" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-800 text-slate-400">3. Ujian Kebut 5 Soal</span>
+                </div>
 
-                    <div id="kebutSummaryPoints" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <!-- 3 Core Pillars injected by JS -->
+                <!-- Stage 1: 60s Summary -->
+                <div id="kebutStage1View" class="space-y-4">
+                    <div class="flex items-center justify-between p-3 rounded-2xl bg-fuchsia-500/15 border border-fuchsia-500/30">
+                        <span class="text-xs font-bold text-fuchsia-200"><i class="fa-solid fa-stopwatch mr-1.5"></i>Baca cepat 3 pilar inti di bawah ini:</span>
+                        <span id="kebutCountdownDisplay" class="font-black text-base text-amber-300">00:60</span>
                     </div>
-
-                    <div class="flex justify-end pt-2">
-                        <button onclick="goToKebutStage2()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-extrabold text-sm shadow-lg shadow-cyan-500/25 flex items-center gap-2 transition-all">
-                            Lanjut ke Flash Drill Kilat <i class="fa-solid fa-arrow-right"></i>
+                    <div id="kebutSummaryPoints" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+                    <div class="flex justify-end">
+                        <button onclick="goToKebutStage2()" class="px-5 py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-extrabold text-xs sm:text-sm">
+                            Lanjut ke Flash Drill <i class="fa-solid fa-arrow-right ml-1"></i>
                         </button>
                     </div>
                 </div>
 
-                <!-- STAGE 2: FLASH DRILL KILAT -->
-                <div id="kebutStage2View" class="hidden space-y-5">
-                    <div class="text-center space-y-1">
-                        <span class="text-xs font-bold text-cyan-300">Kartu Hafalan <span id="kebutCardProgress">1 / 4</span></span>
-                        <p class="text-xs text-slate-400">Tebak jawabannya dalam hati, lalu klik kartu untuk membalik dan cek pemahamanmu!</p>
+                <!-- Stage 2: Flashcard Drill -->
+                <div id="kebutStage2View" class="hidden space-y-4">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+                        <span>Kartu Hafalan Kilat</span>
+                        <span id="kebutCardProgress" class="text-cyan-300">1 / 4</span>
                     </div>
-
-                    <div onclick="flipKebutCard()" id="kebutFlashcardBox" class="cursor-pointer max-w-xl mx-auto min-h-[210px] rounded-3xl p-6 sm:p-8 bg-gradient-to-br from-slate-900 to-indigo-950/70 border-2 border-cyan-500/40 hover:border-cyan-400 flex flex-col items-center justify-center text-center space-y-3 transition-all shadow-xl">
-                        <span id="kebutCardSideTag" class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">
-                            PERTANYAAN PEMANTIK
-                        </span>
-                        <h4 id="kebutCardContentText" class="text-lg sm:text-xl font-extrabold text-white leading-snug">
-                            Memuat kartu...
-                        </h4>
-                        <span id="kebutCardTapHint" class="text-xs text-slate-400 pt-2">
-                            <i class="fa-solid fa-hand-pointer mr-1"></i> Klik kartu untuk lihat jawaban & trik cepat
-                        </span>
+                    <div onclick="flipKebutCard()" class="cursor-pointer p-6 sm:p-8 rounded-3xl bg-slate-900/95 border-2 border-cyan-500/40 hover:border-cyan-400 text-center space-y-3 min-h-[170px] flex flex-col items-center justify-center transition-all">
+                        <span id="kebutCardSideTag" class="text-[10px] font-extrabold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300">PERTANYAAN PEMANTIK</span>
+                        <p id="kebutCardContentText" class="text-base sm:text-lg font-extrabold text-white max-w-xl"></p>
+                        <span id="kebutCardTapHint" class="text-[11px] text-slate-400"><i class="fa-solid fa-hand-pointer mr-1"></i> Klik kartu untuk membalik</span>
                     </div>
-
-                    <div class="flex flex-wrap items-center justify-center gap-3">
-                        <button onclick="advanceKebutCard(false)" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs sm:text-sm border border-slate-700">
-                            <i class="fa-solid fa-rotate-left mr-1"></i> Masih Ragu (Ulang Nanti)
+                    <div class="flex gap-3">
+                        <button onclick="advanceKebutCard(false)" class="flex-1 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 font-bold text-xs">
+                            <i class="fa-solid fa-rotate-left mr-1"></i> Masih Ragu (Ulangi)
                         </button>
-                        <button onclick="advanceKebutCard(true)" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20">
+                        <button onclick="advanceKebutCard(true)" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">
                             <i class="fa-solid fa-check mr-1"></i> Sudah Paham!
                         </button>
                     </div>
                 </div>
 
-                <!-- STAGE 3: UJIAN KEBUT 5 SOAL -->
-                <div id="kebutStage3View" class="hidden max-w-2xl mx-auto space-y-5">
-                    <div class="flex items-center justify-between text-xs font-bold">
-                        <span class="text-fuchsia-300">Ujian Kebut Soal <span id="kebutQuizNum">1</span> / 5</span>
-                        <span class="text-emerald-400">Skor Benar: <span id="kebutQuizCorrect">0</span></span>
+                <!-- Stage 3: 5-Question Sprint Exam -->
+                <div id="kebutStage3View" class="hidden space-y-4">
+                    <div class="flex items-center justify-between text-xs font-bold text-slate-400">
+                        <span>Ujian Kebut Soal <span id="kebutQuizNum" class="text-white">1</span> / 5</span>
+                        <span class="text-emerald-400">Benar: <span id="kebutQuizCorrect">0</span></span>
                     </div>
-
-                    <div class="p-5 sm:p-6 rounded-2xl bg-slate-900/90 border border-slate-800 space-y-4">
-                        <h4 id="kebutQuizQuestion" class="text-base sm:text-lg font-extrabold text-white leading-snug">Pertanyaan...</h4>
-                        <div id="kebutQuizOptions" class="grid grid-cols-1 gap-2.5">
-                            <!-- Options injected by JS -->
-                        </div>
-                        <div id="kebutQuizFeedback" class="hidden p-3.5 rounded-xl text-xs space-y-1.5">
-                            <div id="kebutQuizFbTitle" class="font-extrabold"></div>
-                            <p id="kebutQuizFbExp" class="text-slate-200"></p>
-                            <div class="pt-2 flex justify-end">
-                                <button onclick="nextKebutQuizQuestion()" class="px-4 py-2 rounded-lg bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold">
-                                    Lanjut <i class="fa-solid fa-arrow-right ml-1"></i>
-                                </button>
-                            </div>
-                        </div>
+                    <h4 id="kebutQuizQuestion" class="text-base sm:text-lg font-extrabold text-white"></h4>
+                    <div id="kebutQuizOptions" class="space-y-2"></div>
+                    <div id="kebutQuizFeedback" class="hidden p-3.5 rounded-2xl space-y-2">
+                        <div id="kebutQuizFbTitle" class="font-extrabold text-sm"></div>
+                        <p id="kebutQuizFbExp" class="text-xs text-slate-200"></p>
+                        <button onclick="nextKebutQuizQuestion()" class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-xs">Lanjut</button>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== VIEW 7: PUSAT KARIER, CARA MENCARI KERJA & BUAT CV ==================== -->
-        <section id="view-karier" class="hidden max-w-6xl mx-auto space-y-6 animate-pop">
-            <!-- Top Career Header -->
-            <div class="glass-card rounded-3xl p-5 sm:p-8 border-emerald-500/35 relative overflow-hidden">
-                <div class="absolute -right-12 -top-12 w-56 h-56 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative z-10">
-                    <div class="space-y-2 max-w-2xl">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold">
-                            <i class="fa-solid fa-briefcase"></i> PANDUAN SIAP KERJA • DARI NOL SAMPAI DITERIMA
-                        </div>
-                        <h2 class="text-2xl sm:text-3xl font-black text-white">Pusat Karier: Cara Cari Kerja, Buat CV & Lolos Interview</h2>
-                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                            Panduan praktis langkah demi langkah untuk lulusan SMA/SMK, mahasiswa tingkat akhir, maupun <em>fresh graduate</em> agar mudah menembus seleksi HRD dan segera diterima kerja.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                        <button onclick="startQuizSession('pekerjaan', 'ALL_MIX', false)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/25 flex items-center gap-2 transition-all">
-                            <i class="fa-solid fa-play"></i> Kuis Simulasi Dunia Kerja
-                        </button>
-                        <button onclick="openLearningCareerHub()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition-all">
-                            <i class="fa-solid fa-grid-2"></i> Menu Hub
-                        </button>
-                    </div>
+        <!-- ==================== VIEW 7: PUSAT KARIER & SIAP KERJA ==================== -->
+        <section id="view-karier" class="hidden space-y-5 animate-pop">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">PANDUAN KERJA, CV ATS & HRD</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Pusat Karier & Siap Kerja</h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Panduan mencari lowongan resmi, generator CV ATS, trik interview, hingga roleplay HRD.</p>
                 </div>
+                <button onclick="navigateTo('menu')" class="self-start px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                    <i class="fa-solid fa-house mr-1"></i> Beranda
+                </button>
+            </div>
 
-                <!-- Career Sub-Navigation Tabs -->
-                <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-wrap gap-2 relative z-10">
-                    <button onclick="switchCareerTab('cari')" id="careerTab-cari" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white transition-all">
-                        <i class="fa-solid fa-magnifying-glass-location mr-1.5"></i> 1. Cara Mencari Kerja
-                    </button>
-                    <button onclick="switchCareerTab('cv')" id="careerTab-cv" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">
-                        <i class="fa-solid fa-file-lines mr-1.5"></i> 2. Cara Membuat CV ATS & Generator
-                    </button>
-                    <button onclick="switchCareerTab('interview')" id="careerTab-interview" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">
-                        <i class="fa-solid fa-comments mr-1.5"></i> 3. Trik Lolos Psikotes & Interview
-                    </button>
-                    <button onclick="switchCareerTab('checklist')" id="careerTab-checklist" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 hover:text-white border border-slate-800 transition-all">
-                        <i class="fa-solid fa-list-check mr-1.5"></i> 4. Checklist Berkas
-                    </button>
-                    <button onclick="switchCareerTab('roleplay')" id="careerTab-roleplay" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-indigo-600/30 to-emerald-600/30 text-emerald-200 hover:text-white border border-emerald-500/40 transition-all">
-                        <i class="fa-solid fa-user-tie mr-1.5 text-amber-300"></i> 5. Simulasi Interview HRD (Roleplay)
+            <!-- Career Sub-Tabs -->
+            <div class="flex flex-wrap gap-2">
+                <button id="careerTab-cari" onclick="switchCareerTab('cari')" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-emerald-600 text-white">1. Cara Cari Kerja</button>
+                <button id="careerTab-cv" onclick="switchCareerTab('cv')" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 border border-slate-800">2. Buat CV ATS & Email</button>
+                <button id="careerTab-interview" onclick="switchCareerTab('interview')" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 border border-slate-800">3. Trik Psikotes & HRD</button>
+                <button id="careerTab-checklist" onclick="switchCareerTab('checklist')" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 border border-slate-800">4. Checklist Berkas</button>
+                <button id="careerTab-roleplay" onclick="switchCareerTab('roleplay')" class="career-tab px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-slate-900/90 text-slate-400 border border-slate-800">5. Simulasi Interview HRD</button>
+            </div>
+
+            <!-- Tab 1: Cara Cari Kerja -->
+            <div id="careerPanel-cari" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card p-5 rounded-3xl space-y-2.5 border-slate-800">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/20 text-blue-300 flex items-center justify-center text-lg"><i class="fa-brands fa-linkedin"></i></div>
+                    <h3 class="font-extrabold text-base text-white">Portal Resmi & LinkedIn</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Gunakan LinkedIn, JobStreet, Glints, Kalibrr, dan SIAPkerja Kemnaker. Pasang foto profesional, isi headline sesuai posisi incaran, dan aktifkan fitur <em>Open to Work</em>.</p>
+                </div>
+                <div class="glass-card p-5 rounded-3xl space-y-2.5 border-slate-800">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-lg"><i class="fa-solid fa-shield-virus"></i></div>
+                    <h3 class="font-extrabold text-base text-white">Waspada Lowongan Penipuan</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Perusahaan resmi <strong>tidak pernah</strong> meminta transfer uang tiket/seragam/tes di awal, dan selalu memakai email domain resmi perusahaan (bukan @gmail gratisan untuk korporasi besar).</p>
+                </div>
+                <div class="glass-card p-5 rounded-3xl space-y-2.5 border-slate-800">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-lg"><i class="fa-solid fa-envelope-open-text"></i></div>
+                    <h3 class="font-extrabold text-base text-white">Etika Kirim Lamaran Email</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Tulis Subjek email sesuai format HRD, isi body email singkat dan sopan (jangan dikosongkan!), serta gabungkan CV dan portofolio ke dalam 1 file PDF maksimal 2 MB.</p>
+                </div>
+            </div>
+
+            <!-- Tab 2: Generator CV ATS -->
+            <div id="careerPanel-cv" class="hidden glass-card p-5 sm:p-6 rounded-3xl space-y-4 border-slate-800">
+                <div class="space-y-1">
+                    <h3 class="font-extrabold text-lg text-white">Generator Ringkasan CV ATS & Body Email Lamaran</h3>
+                    <p class="text-xs text-slate-400">CV ATS-Friendly menggunakan layout 1 kolom bersih tanpa grafik berlebihan agar terbaca mesin HRD. Isi data di bawah untuk membuat draf otomatis:</p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input id="cvGenName" type="text" placeholder="Nama Lengkap (contoh: Ahmad Fauzan)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <input id="cvGenRole" type="text" placeholder="Posisi Dilamar (contoh: Admin Keuangan / Web Developer)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <input id="cvGenEdu" type="text" placeholder="Pendidikan Terakhir (contoh: S1 Akuntansi / SMK TKJ)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                    <input id="cvGenSkills" type="text" placeholder="Skill Utama (contoh: Excel Pivot, Komunikasi, Problem Solving)" class="bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white">
+                </div>
+                <button onclick="generateCVDraft()" class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Buat Draf CV & Email Otomatis
+                </button>
+                <div id="cvGenOutputBox" class="hidden space-y-2">
+                    <textarea id="cvGenResultText" rows="9" class="w-full bg-slate-950 border border-slate-800 rounded-2xl p-3.5 text-xs text-slate-200 font-mono"></textarea>
+                    <button onclick="copyCVDraft()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">
+                        <i class="fa-solid fa-copy mr-1"></i> Salin Teks
                     </button>
                 </div>
             </div>
 
-            <!-- TAB 1: CARA MENCARI PEKERJAAN -->
-            <div id="careerPanel-cari" class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-sky-500/20 text-sky-300 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-globe"></i>
-                    </div>
-                    <h3 class="text-lg font-extrabold text-white">1. Optimalkan Portal Lowongan & LinkedIn</h3>
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Jangan hanya mengandalkan satu situs. Buat akun aktif di <strong>LinkedIn, JobStreet, Glints, Kalibrr, Indeed,</strong> serta portal resmi pemerintah (<strong>SIAPkerja Kemnaker</strong>).
-                    </p>
-                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-sky-200 space-y-1">
-                        <div class="font-bold text-sky-300">Tips Cepat Dilirik Recruiter:</div>
-                        <ul class="list-disc list-inside text-slate-300 space-y-1">
-                            <li>Pasang foto profil formal/semi-formal yang terang & tersenyum ramah.</li>
-                            <li>Tulis headline jelas, misal: <em>"Fresh Graduate Administrasi | Mahir Excel & Manajemen Data"</em>.</li>
-                            <li>Aktifkan fitur <strong>#OpenToWork</strong> dan lamar dalam 24 jam pertama lowongan tayang.</li>
-                        </ul>
-                    </div>
+            <!-- Tab 3: Trik Psikotes & Interview -->
+            <div id="careerPanel-interview" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="glass-card p-5 rounded-3xl space-y-2 border-slate-800">
+                    <span class="text-[11px] font-extrabold text-emerald-400">RUMUS PERKENALAN</span>
+                    <h3 class="font-extrabold text-base text-white">Present – Past – Future</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed"><strong>Present:</strong> Status & keahlianmu saat ini. <strong>Past:</strong> Pengalaman magang/organisasi/proyek relevan. <strong>Future:</strong> Alasan & kontribusi yang ingin kamu berikan di perusahaan ini.</p>
                 </div>
-
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-shield-halved"></i>
-                    </div>
-                    <h3 class="text-lg font-extrabold text-white">2. Cek Website Karir Resmi & Hindari Penipuan</h3>
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Banyak perusahaan besar (BUMN, bank, startup, manufaktur) membuka rekrutmen langsung di halaman <strong>Career / Karir</strong> website resmi mereka.
-                    </p>
-                    <div class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/30 text-xs text-rose-200 space-y-1">
-                        <div class="font-bold text-rose-300"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Ciri Lowongan Palsu (Wajib Hindari!):</div>
-                        <ul class="list-disc list-inside text-slate-300 space-y-1">
-                            <li>Meminta transfer uang biaya akomodasi, tiket pesawat, atau seragam di awal.</li>
-                            <li>Email undangan memakai domain gratisan (misal <code>@gmail.com</code>) bukan domain perusahaan.</li>
-                            <li>Gaji tidak masuk akal untuk posisi tanpa pengalaman.</li>
-                        </ul>
-                    </div>
+                <div class="glass-card p-5 rounded-3xl space-y-2 border-slate-800">
+                    <span class="text-[11px] font-extrabold text-amber-400">MENJAWAB STUDI KASUS</span>
+                    <h3 class="font-extrabold text-base text-white">Metode STAR</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed"><strong>S</strong>ituation (Situasi masalah), <strong>T</strong>ask (Tugasmu), <strong>A</strong>ction (Langkah nyata yang kamu ambil), <strong>R</strong>esult (Hasil terukur yang dicapai).</p>
                 </div>
-
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-purple-500/20 text-purple-300 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-people-arrows"></i>
-                    </div>
-                    <h3 class="text-lg font-extrabold text-white">3. Kekuatan Networking & Referral Alumni</h3>
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Lebih dari 60% lowongan terisi lewat jalur rekomendasi/referral. Hubungi senior kampus, teman magang, atau komunitas profesi secara sopan untuk menanyakan informasi lowongan internal.
-                    </p>
-                </div>
-
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <div class="w-11 h-11 rounded-2xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xl">
-                        <i class="fa-solid fa-envelope-open-text"></i>
-                    </div>
-                    <h3 class="text-lg font-extrabold text-white">4. Etika Mengirim Lamaran Lewat Email</h3>
-                    <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-                        Jangan pernah mengirim email kosong hanya berisi lampiran file! Tulis <strong>Subjek Email</strong> sesuai format HRD (contoh: <code>Lamaran_Staff Admin_Budi Santoso</code>) dan isi badan email dengan perkenalan singkat 2 paragraf yang sopan.
-                    </p>
+                <div class="glass-card p-5 rounded-3xl space-y-2 border-slate-800">
+                    <span class="text-[11px] font-extrabold text-cyan-400">PSIKOTES KERJA</span>
+                    <h3 class="font-extrabold text-base text-white">Tes Kraepelin / Pauli & Wartegg</h3>
+                    <p class="text-xs text-slate-300 leading-relaxed">Pada tes koran (penjumlahan angka), jaga ritme stabil dan konsisten dibanding ngebut di awal lalu turun drastis. Fokus pada ketelitian dan ketahanan kerja.</p>
                 </div>
             </div>
 
-            <!-- TAB 2: CARA MEMBUAT CV ATS & GENERATOR RINGKASAN CV -->
-            <div id="careerPanel-cv" class="hidden space-y-6">
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                    <!-- Panduan Struktur CV -->
-                    <div class="glass-card rounded-3xl p-6 space-y-4">
-                        <h3 class="text-lg sm:text-xl font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-file-circle-check text-emerald-400"></i> Anatomi CV ATS-Friendly yang Lolos HRD
-                        </h3>
-                        <p class="text-xs text-slate-300 leading-relaxed">
-                            HRD hanya meluangkan waktu rata-rata <strong>7–15 detik</strong> untuk memindai 1 CV, atau memakai sistem penyaring otomatis bernama <strong>ATS (Applicant Tracking System)</strong>. Gunakan format 1 kolom yang bersih, font standar (Arial/Calibri/Inter), dan simpan dalam format <strong>PDF</strong>.
-                        </p>
-                        <div class="space-y-2.5 text-xs">
-                            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                                <span class="font-extrabold text-emerald-300 block">1. Header Kontak Profesional</span>
-                                <span class="text-slate-300">Nama Lengkap, No. WhatsApp aktif, Email profesional, Domisili (Kota), dan link LinkedIn/Portofolio. Tidak perlu mencantumkan tinggi/berat badan atau status pernikahan kecuali diminta.</span>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                                <span class="font-extrabold text-emerald-300 block">2. Ringkasan Profil (Tentang Saya)</span>
-                                <span class="text-slate-300">3–4 kalimat padat berisi latar belakang pendidikan/pengalaman, keahlian utama, dan nilai kontribusi yang kamu tawarkan.</span>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                                <span class="font-extrabold text-emerald-300 block">3. Pengalaman Kerja / Magang / Organisasi</span>
-                                <span class="text-slate-300">Urutkan dari yang terbaru. Gunakan kata kerja aktif + angka pencapaian (Contoh: <em>"Mengelola 50+ arsip dokumen harian dan mempercepat pencarian data sebesar 30%"</em>).</span>
-                            </div>
-                            <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
-                                <span class="font-extrabold text-emerald-300 block">4. Pendidikan & Keahlian (Hard & Soft Skills)</span>
-                                <span class="text-slate-300">Tuliskan skill sesuai kata kunci di poster lowongan kerja (misal: Microsoft Excel, Desain Canva, Komunikasi Publik, Bahasa Inggris).</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Interactive Mini CV Summary & Cover Letter Generator -->
-                    <div class="glass-card rounded-3xl p-6 space-y-4 border-indigo-500/40">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                                <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Generator Ringkasan CV & Email Lamaran
-                            </h3>
-                            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">Siap Pakai</span>
-                        </div>
-                        <p class="text-xs text-slate-400">Isi data singkat di bawah ini untuk membuat draf <strong>Tentang Saya (CV)</strong> dan <strong>Body Email Lamaran</strong> otomatis:</p>
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                            <div>
-                                <label class="block text-slate-300 font-bold mb-1">Nama Lengkap</label>
-                                <input type="text" id="cvGenName" placeholder="Contoh: Budi Santoso" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-500">
-                            </div>
-                            <div>
-                                <label class="block text-slate-300 font-bold mb-1">Posisi yang Dilamar</label>
-                                <input type="text" id="cvGenRole" placeholder="Contoh: Staff Administrasi / Kasir / Programmer" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-500">
-                            </div>
-                            <div>
-                                <label class="block text-slate-300 font-bold mb-1">Lulusan / Jurusan</label>
-                                <input type="text" id="cvGenEdu" placeholder="Contoh: S1 Manajemen / SMK Akuntansi" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-500">
-                            </div>
-                            <div>
-                                <label class="block text-slate-300 font-bold mb-1">2–3 Keahlian Utama</label>
-                                <input type="text" id="cvGenSkills" placeholder="Contoh: Ms. Excel, Teliti, Komunikasi Tim" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-emerald-500">
-                            </div>
-                        </div>
-
-                        <button onclick="generateCVDraft()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold text-xs sm:text-sm shadow-lg transition-all">
-                            <i class="fa-solid fa-bolt mr-1"></i> Buat Draf CV & Email Lamaran Sekarang
-                        </button>
-
-                        <div id="cvGenOutputBox" class="hidden space-y-2 pt-2">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-extrabold text-emerald-300">Hasil Draf Siap Salin:</span>
-                                <button onclick="copyCVDraft()" class="px-3 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white flex items-center gap-1.5">
-                                    <i class="fa-regular fa-copy"></i> Salin Teks
-                                </button>
-                            </div>
-                            <textarea id="cvGenResultText" rows="7" readonly class="w-full p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-200 leading-relaxed outline-none"></textarea>
-                        </div>
-                    </div>
+            <!-- Tab 4: Checklist Berkas -->
+            <div id="careerPanel-checklist" class="hidden glass-card p-5 sm:p-6 rounded-3xl space-y-4 border-slate-800">
+                <div class="flex items-center justify-between">
+                    <h3 class="font-extrabold text-base sm:text-lg text-white">Checklist Dokumen Siap Melamar</h3>
+                    <span id="careerChecklistBadge" class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">2 / 7 Siap</span>
                 </div>
+                <div id="careerChecklistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
             </div>
 
-            <!-- TAB 3: TRIK LOLOS PSIKOTES & INTERVIEW -->
-            <div id="careerPanel-interview" class="hidden grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-500/20 text-indigo-300">PERTANYAAN WAJIB HRD #1</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white">"Coba Ceritakan Tentang Diri Anda!"</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Jangan menceritakan riwayat hidup dari TK atau hobi yang tidak relevan. Gunakan rumus <strong>Present – Past – Future</strong> dalam waktu 60–90 detik:
-                    </p>
-                    <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-indigo-200 space-y-1">
-                        <div><strong>Present:</strong> Nama, lulusan/profesi saat ini, dan keahlian inti.</div>
-                        <div><strong>Past:</strong> Pengalaman magang, organisasi, atau proyek yang relevan.</div>
-                        <div><strong>Future:</strong> Alasan melamar posisi ini dan kontribusi yang siap diberikan.</div>
-                    </div>
-                </div>
-
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-500/20 text-amber-300">METODE JAWAB PENGALAMAN</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white">Gunakan Teknik STAR Saat Ditanya Studi Kasus</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Saat ditanya <em>"Bagaimana cara Anda menghadapi masalah/tekanan?"</em>, jawab terstruktur dengan <strong>S-T-A-R</strong>:
-                    </p>
-                    <ul class="text-xs text-slate-300 space-y-1.5 bg-slate-900/90 p-3 rounded-xl border border-slate-800">
-                        <li><strong class="text-amber-300">S (Situation):</strong> Jelaskan situasi/tantangan yang terjadi.</li>
-                        <li><strong class="text-amber-300">T (Task):</strong> Apa tanggung jawabmu saat itu.</li>
-                        <li><strong class="text-amber-300">A (Action):</strong> Langkah konkret yang kamu lakukan.</li>
-                        <li><strong class="text-amber-300">R (Result):</strong> Hasil positif yang tercapai!</li>
-                    </ul>
-                </div>
-
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-rose-500/20 text-rose-300">PERTANYAAN JEBAKAN</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white">"Apa Kelemahan Terbesar Anda?"</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Jangan menjawab <em>"Saya tidak punya kelemahan"</em> (terkesan sombong) atau menyebut kelemahan fatal seperti <em>"Saya sering telat dan malas"</em>. Sebutkan kelemahan yang wajar disertai <strong>solusi perbaikan yang sedang dilakukan</strong> (misal: dulu kurang mahir berbicara di depan umum, kini aktif menjadi moderator rapat & latihan presentasi).
-                    </p>
-                </div>
-
-                <div class="glass-card rounded-3xl p-6 space-y-3">
-                    <span class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300">PERSIAPAN PSIKOTES</span>
-                    <h3 class="text-base sm:text-lg font-extrabold text-white">Kunci Lolos Tes Kraepelin/Pauli & Logika</h3>
-                    <p class="text-xs text-slate-300 leading-relaxed">
-                        Pada tes koran (penjumlahan angka cepat), kunci utamanya adalah <strong>konsistensi ritme & ketelitian</strong>, bukan sekadar ngebut di awal lalu kelelahan. Tidur cukup malam sebelumnya dan latih soal penalaran logika di menu kuis aplikasi ini!
-                    </p>
-                </div>
-            </div>
-
-            <!-- TAB 4: CHECKLIST BERKAS LAMARAN -->
-            <div id="careerPanel-checklist" class="hidden glass-card rounded-3xl p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <!-- Tab 5: Simulasi Interview HRD -->
+            <div id="careerPanel-roleplay" class="hidden glass-card p-5 sm:p-6 rounded-3xl space-y-4 border-emerald-500/30">
+                <div class="flex items-center justify-between border-b border-slate-800 pb-3">
                     <div>
-                        <h3 class="text-lg font-extrabold text-white">Checklist Dokumen Siap Melamar Kerja</h3>
-                        <p class="text-xs text-slate-400">Centang berkas yang sudah kamu siapkan di folder Google Drive / laptop agar siap kirim kapan saja:</p>
-                    </div>
-                    <span id="careerChecklistBadge" class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold self-start">0 / 7 Siap</span>
-                </div>
-                <div id="careerChecklistItems" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
-                    <!-- Checklist items rendered by JS -->
-                </div>
-            </div>
-
-            <!-- TAB 5: SIMULASI INTERVIEW HRD INTERAKTIF (ROLEPLAY) -->
-            <div id="careerPanel-roleplay" class="hidden glass-card rounded-3xl p-6 space-y-5 border-emerald-500/40">
-                <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-2xl text-white shadow-lg">
-                            <i class="fa-solid fa-user-tie"></i>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-300">SIMULASI WAWANCARA KERJA</span>
-                            <h3 class="text-lg font-extrabold text-white">Ibu Sarah — Senior HR Recruiter</h3>
-                        </div>
+                        <h3 class="font-extrabold text-base sm:text-lg text-white">Roleplay Wawancara Kerja dengan HRD</h3>
+                        <p class="text-xs text-slate-400">Pilih jawaban paling profesional untuk meraih skor maksimal + bonus XP!</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="px-3 py-1 rounded-xl bg-slate-900 border border-slate-700 text-xs font-bold text-amber-300">
-                            Skor Kesiapan: <span id="hrdRoleplayScore">0</span> / 100
-                        </span>
-                        <button onclick="resetHRDRoleplay()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">
-                            <i class="fa-solid fa-rotate-right mr-1"></i> Ulangi
-                        </button>
+                        <span class="px-3 py-1.5 rounded-xl bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">Skor: <span id="hrdRoleplayScore">0</span>/100</span>
+                        <button onclick="resetHRDRoleplay()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">Ulangi</button>
                     </div>
                 </div>
-
-                <div id="hrdChatContainer" class="space-y-4 max-h-[380px] overflow-y-auto pr-1">
-                    <!-- HRD dialogue & choices rendered by JS -->
-                </div>
+                <div id="hrdChatContainer" class="space-y-4 max-h-[420px] overflow-y-auto pr-1"></div>
             </div>
         </section>
 
-        <!-- ==================== VIEW 8: MODE DUEL 1V1 (VS AI RIVAL / MABAR 2 PEMAIN) ==================== -->
-        <section id="view-duel" class="hidden max-w-4xl mx-auto space-y-6 animate-pop">
-            <!-- Duel Setup Screen -->
-            <div id="duelSetupCard" class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 border-rose-500/35">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center gap-3">
-                        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-rose-500 to-orange-600 flex items-center justify-center text-2xl text-white shadow-lg">
-                            <i class="fa-solid fa-swords"></i>
-                        </div>
-                        <div>
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-300">ARENA PERTARUNGAN ILMU</span>
-                            <h2 class="text-xl sm:text-2xl font-black text-white">Mode Duel 1v1 (AI Rival & Mabar)</h2>
-                        </div>
+        <!-- ==================== VIEW 8: MODE DUEL 1V1 (AI, MABAR & ONLINE P2P) ==================== -->
+        <section id="view-duel" class="hidden max-w-4xl mx-auto space-y-5 animate-pop">
+            <div class="flex items-center justify-between">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-rose-400">ARENA PERTARUNGAN ILMU</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Mode Duel 1v1</h2>
+                </div>
+                <button onclick="cleanupOnlinePeer(); navigateTo('menu')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                    <i class="fa-solid fa-house mr-1"></i> Beranda
+                </button>
+            </div>
+
+            <!-- Duel Setup Card -->
+            <div id="duelSetupCard" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Mode 1: VS AI Rival -->
+                <div class="glass-card p-5 rounded-3xl space-y-3 border-rose-500/30 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-rose-500/20 text-rose-300 flex items-center justify-center text-xl"><i class="fa-solid fa-robot"></i></div>
+                        <h3 class="font-extrabold text-base text-white">Duel Lawan AI Rival</h3>
+                        <p class="text-xs text-slate-400">Latih kecepatanmu melawan bot cerdas dalam 6 ronde pertarungan HP.</p>
+                        <select id="duelAiDifficulty" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                            <option value="santri">Santri_Teladan (Santai)</option>
+                            <option value="cendekia" selected>Alya_Cendekia (Menengah)</option>
+                            <option value="professor">RizkyProfessor (Sulit)</option>
+                        </select>
                     </div>
-                    <button onclick="navigateTo('menu')" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">
-                        <i class="fa-solid fa-arrow-left mr-1"></i> Menu Utama
+                    <button onclick="startDuelMatch('ai')" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs">
+                        Mulai Duel AI
                     </button>
                 </div>
 
-                <!-- Online Multiplayer Room Banner (Works on GitHub Pages via PeerJS WebRTC) -->
-                <div class="p-5 rounded-2xl bg-gradient-to-r from-cyan-950/60 via-slate-900 to-indigo-950/60 border border-cyan-500/40 space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="space-y-1">
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-cyan-500/20 text-cyan-300">
-                                <i class="fa-solid fa-wifi mr-1"></i> ONLINE MULTIPLAYER (GITHUB PAGES READY)
-                            </span>
-                            <h3 class="text-lg font-extrabold text-white">Duel Online Beda HP / Laptop (Kode Room)</h3>
-                            <p class="text-xs text-slate-300">Buat Room untuk mendapatkan kode undangan, lalu kirim kodenya ke temanmu agar bisa duel jarak jauh secara <em>real-time</em>!</p>
-                        </div>
+                <!-- Mode 2: Mabar 2 Pemain Lokal -->
+                <div class="glass-card p-5 rounded-3xl space-y-3 border-amber-500/30 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-amber-500/20 text-amber-300 flex items-center justify-center text-xl"><i class="fa-solid fa-user-group"></i></div>
+                        <h3 class="font-extrabold text-base text-white">Mabar 2 Pemain (1 HP/Laptop)</h3>
+                        <p class="text-xs text-slate-400">Main bergantian di satu layar bersama teman atau keluarga.</p>
+                        <input id="duelPlayer2Name" type="text" placeholder="Nama Pemain 2..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
                     </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 pt-1">
-                        <!-- Host Room -->
-                        <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
-                            <div class="text-xs font-extrabold text-cyan-300">1. Buat Room Baru (Host)</div>
-                            <button onclick="createOnlineDuelRoom()" id="btnCreateOnlineRoom" class="w-full py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs transition-all flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-plus-circle"></i> Buat Room & Dapatkan Kode
-                            </button>
-                            <div id="onlineRoomHostBox" class="hidden space-y-2 pt-1">
-                                <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-cyan-500/40">
-                                    <div>
-                                        <span class="text-[10px] text-slate-400 block">Kode Room Kamu:</span>
-                                        <span id="onlineRoomCodeDisplay" class="font-black text-base tracking-widest text-amber-300">------</span>
-                                    </div>
-                                    <button onclick="copyOnlineRoomCode()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white">
-                                        <i class="fa-regular fa-copy mr-1"></i> Salin
-                                    </button>
-                                </div>
-                                <div id="onlineHostStatusText" class="text-[11px] text-cyan-200 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-spinner fa-spin"></i> Menunggu teman bergabung...
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Join Room -->
-                        <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5">
-                            <div class="text-xs font-extrabold text-emerald-300">2. Gabung Room Teman (Guest)</div>
-                            <div class="flex gap-2">
-                                <input type="text" id="joinRoomCodeInput" maxlength="10" placeholder="Masukkan Kode Room..." class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-extrabold uppercase tracking-wider text-white outline-none focus:border-emerald-500">
-                                <button onclick="joinOnlineDuelRoom()" id="btnJoinOnlineRoom" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs transition-all shrink-0">
-                                    Gabung
-                                </button>
-                            </div>
-                            <p id="onlineJoinStatusText" class="text-[11px] text-slate-400">Minta kode room 6 karakter dari temanmu yang membuat room.</p>
-                        </div>
-                    </div>
+                    <button onclick="startDuelMatch('pvp')" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+                        Mulai Mabar Lokal
+                    </button>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <!-- Option A: Duel VS AI Rival -->
-                    <div class="p-5 rounded-2xl bg-slate-900/90 border border-indigo-500/40 space-y-3 flex flex-col justify-between">
-                        <div class="space-y-2">
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300">SOLO VS BOT PINTAR</span>
-                            <h3 class="text-lg font-extrabold text-white">Duel Lawan AI Rival</h3>
-                            <p class="text-xs text-slate-400">Adu cepat menjawab 5 soal melawan rival papan atas. Setiap jawaban benar mengurangi HP lawan! Menang berhadiah <strong>+120 XP & +60 Koin</strong>.</p>
-                            <div class="pt-1">
-                                <label class="text-[11px] font-bold text-slate-300 block mb-1">Pilih Tingkat Lawan AI:</label>
-                                <select id="duelAiDifficulty" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white outline-none">
-                                    <option value="santri">Santri & Pelajar (Santai - 60% Akurasi AI)</option>
-                                    <option value="cendekia" selected>Alya_Cendekia (Menengah - 75% Akurasi AI)</option>
-                                    <option value="professor">RizkyProfessor (Sulit - 90% Akurasi AI)</option>
-                                </select>
-                            </div>
-                        </div>
-                        <button onclick="startDuelMatch('ai')" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold text-xs sm:text-sm shadow-lg">
-                            <i class="fa-solid fa-bolt mr-1"></i> Mulai Duel VS AI Rival
+                <!-- Mode 3: Duel Online Real-Time (GitHub Pages Friendly) -->
+                <div class="glass-card p-5 rounded-3xl space-y-3 border-cyan-500/30 flex flex-col justify-between">
+                    <div class="space-y-2">
+                        <div class="w-11 h-11 rounded-2xl bg-cyan-500/20 text-cyan-300 flex items-center justify-center text-xl"><i class="fa-solid fa-wifi"></i></div>
+                        <h3 class="font-extrabold text-base text-white">Duel Online (Beda HP)</h3>
+                        <p class="text-xs text-slate-400">Buat Kode Room lalu bagikan ke temanmu untuk duel real-time!</p>
+                        <button id="btnCreateOnlineRoom" onclick="createOnlineDuelRoom()" class="w-full py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-extrabold text-xs flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-plus-circle"></i> Buat Room & Dapatkan Kode
                         </button>
+                        <div id="onlineRoomHostBox" class="hidden p-2.5 rounded-xl bg-slate-950 border border-cyan-500/40 space-y-1.5 text-center">
+                            <div class="flex items-center justify-center gap-2">
+                                <span id="onlineRoomCodeDisplay" class="font-black text-base tracking-widest text-cyan-300">------</span>
+                                <button onclick="copyOnlineRoomCode()" class="px-2 py-1 rounded-lg bg-slate-800 text-[10px] font-bold text-white"><i class="fa-solid fa-copy"></i> Salin</button>
+                            </div>
+                            <p id="onlineHostStatusText" class="text-[10px] text-slate-400">Menunggu lawan...</p>
+                        </div>
                     </div>
-
-                    <!-- Option B: Mabar 2 Pemain (Pass & Play) -->
-                    <div class="p-5 rounded-2xl bg-slate-900/90 border border-rose-500/40 space-y-3 flex flex-col justify-between">
-                        <div class="space-y-2">
-                            <span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-300">2 PEMAIN (1 PERANGKAT)</span>
-                            <h3 class="text-lg font-extrabold text-white">Mabar Teman / Keluarga</h3>
-                            <p class="text-xs text-slate-400">Main bergantian di satu HP/laptop bersama adik, kakak, atau teman sekelas! Siapa yang HP-nya bertahan paling tinggi keluar sebagai juara.</p>
-                            <div class="pt-1">
-                                <label class="text-[11px] font-bold text-slate-300 block mb-1">Nama Pemain 2 (Lawan):</label>
-                                <input type="text" id="duelPlayer2Name" value="Pemain 2" maxlength="16" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs font-bold text-white outline-none">
-                            </div>
+                    <div class="pt-2 border-t border-slate-800 space-y-1.5">
+                        <div class="flex gap-1.5">
+                            <input id="joinRoomCodeInput" type="text" maxlength="6" placeholder="KODE ROOM" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-white uppercase font-bold">
+                            <button onclick="joinOnlineDuelRoom()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">Gabung</button>
                         </div>
-                        <button onclick="startDuelMatch('pvp')" class="w-full py-3 rounded-xl bg-gradient-to-r from-rose-600 to-orange-600 hover:from-rose-500 hover:to-orange-500 text-white font-extrabold text-xs sm:text-sm shadow-lg">
-                            <i class="fa-solid fa-people-arrows mr-1"></i> Mulai Mabar 2 Pemain
-                        </button>
+                        <p id="onlineJoinStatusText" class="text-[10px] text-slate-400"></p>
                     </div>
                 </div>
             </div>
 
-            <!-- Active Duel Arena -->
-            <div id="duelArenaCard" class="hidden glass-card rounded-3xl p-5 sm:p-8 space-y-6 border-rose-500/50">
-                <!-- Health Bars -->
-                <div class="grid grid-cols-2 gap-4 items-center bg-slate-900/90 p-4 rounded-2xl border border-slate-800">
-                    <div class="space-y-1.5">
+            <!-- Active Duel Arena Card -->
+            <div id="duelArenaCard" class="hidden glass-card rounded-3xl p-5 sm:p-6 space-y-5 border-rose-500/40">
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="p-3 rounded-2xl bg-slate-900/90 border border-cyan-500/30 space-y-1.5">
                         <div class="flex justify-between text-xs font-extrabold">
                             <span id="duelP1Label" class="text-cyan-300 truncate">Pemain 1</span>
                             <span id="duelP1HPText" class="text-white">100 HP</span>
                         </div>
-                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="duelP1HPBar" class="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500" style="width: 100%"></div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="duelP1HPBar" class="h-full bg-cyan-500 transition-all duration-300" style="width: 100%"></div>
                         </div>
                     </div>
-                    <div class="space-y-1.5">
+                    <div class="p-3 rounded-2xl bg-slate-900/90 border border-rose-500/30 space-y-1.5">
                         <div class="flex justify-between text-xs font-extrabold">
-                            <span id="duelP2Label" class="text-rose-300 truncate">AI Rival</span>
+                            <span id="duelP2Label" class="text-rose-300 truncate">Lawan</span>
                             <span id="duelP2HPText" class="text-white">100 HP</span>
                         </div>
-                        <div class="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                            <div id="duelP2HPBar" class="h-full bg-gradient-to-r from-rose-500 to-orange-500 transition-all duration-500" style="width: 100%"></div>
+                        <div class="w-full h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                            <div id="duelP2HPBar" class="h-full bg-rose-500 transition-all duration-300" style="width: 100%"></div>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between text-xs font-bold">
-                    <span id="duelTurnBanner" class="px-3 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 font-extrabold">Giliranmu Menyerang!</span>
-                    <span class="text-slate-400">Ronde <span id="duelRoundNum" class="text-white">1</span> / 6</span>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-extrabold text-slate-400">Ronde <span id="duelRoundNum" class="text-white">1</span> / 6</span>
+                    <span id="duelTurnBanner" class="px-3 py-1 rounded-xl bg-cyan-500/20 text-cyan-300 font-extrabold">Giliran Menjawab</span>
                 </div>
 
-                <div class="space-y-4">
-                    <h3 id="duelQuestionText" class="text-lg sm:text-xl font-extrabold text-white leading-snug">Pertanyaan Duel...</h3>
-                    <div id="duelOptionsGrid" class="grid grid-cols-1 gap-3">
-                        <!-- Options injected by JS -->
-                    </div>
-                </div>
+                <h3 id="duelQuestionText" class="text-base sm:text-lg font-extrabold text-white"></h3>
+                <div id="duelOptionsGrid" class="space-y-2"></div>
 
-                <div id="duelLogBanner" class="hidden p-4 rounded-2xl bg-slate-900 border border-slate-700 text-xs sm:text-sm text-slate-200 flex items-center justify-between gap-3">
-                    <span id="duelLogText">Hasil ronde...</span>
-                    <button onclick="nextDuelRound()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold shrink-0">
-                        Lanjut <i class="fa-solid fa-arrow-right ml-1"></i>
-                    </button>
+                <div id="duelLogBanner" class="hidden p-3.5 rounded-2xl bg-slate-900 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2">
+                    <span id="duelLogText" class="text-xs font-bold text-amber-200"></span>
+                    <button onclick="nextDuelRound()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs">Ronde Berikutnya <i class="fa-solid fa-arrow-right ml-1"></i></button>
                 </div>
             </div>
         </section>
 
-        <!-- ==================== VIEW 9: TOKO XP, MISI HARIAN & LENCANA PRESTASI ==================== -->
-        <section id="view-shop" class="hidden max-w-6xl mx-auto space-y-6 animate-pop">
-            <div class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col md:flex-row md:items-center justify-between gap-4 border-amber-500/35">
-                <div class="space-y-1">
-                    <span class="px-3 py-1 rounded-full bg-amber-500/20 text-amber-300 text-xs font-extrabold">
-                        <i class="fa-solid fa-store mr-1"></i> TOKO HADIAH, MISI & TROFI
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white">Kustomisasi Profil & Misi Harian</h2>
-                    <p class="text-xs sm:text-sm text-slate-400">Selesaikan misi harian untuk klaim koin belanja, lalu tukarkan dengan Gelar Khusus & Tema Bingkai Profil!</p>
-                </div>
-                <div class="flex items-center gap-3">
-                    <div class="px-4 py-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 text-amber-300 font-black text-sm flex items-center gap-2">
-                        <i class="fa-solid fa-coins text-amber-400 text-lg"></i>
-                        <span id="shopCoinBalance">0 Koin</span>
-                    </div>
-                    <button onclick="navigateTo('menu')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold">
-                        <i class="fa-solid fa-arrow-left mr-1"></i> Menu Utama
-                    </button>
-                </div>
-            </div>
-
-            <!-- Daily Quests Section -->
-            <div class="glass-card rounded-3xl p-6 space-y-4">
-                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-scroll text-orange-400"></i> Misi Harian (Daily Quests)
-                </h3>
-                <div id="dailyQuestsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <!-- Quests rendered by JS -->
-                </div>
-            </div>
-
-            <!-- XP / Coin Shop: Titles & Avatar Frames -->
-            <div class="glass-card rounded-3xl p-6 space-y-4">
-                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-crown text-amber-400"></i> Toko Gelar Khusus & Bingkai Avatar
-                </h3>
-                <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                    <!-- Shop items rendered by JS -->
-                </div>
-            </div>
-
-            <!-- Trophy / Achievements Section -->
-            <div class="glass-card rounded-3xl p-6 space-y-4">
-                <h3 class="text-lg font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-medal text-cyan-400"></i> Koleksi Lencana Prestasi (Achievements)
-                </h3>
-                <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-                    <!-- Achievements rendered by JS -->
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== VIEW 10: CUSTOM QUIZ MAKER (BUAT SOAL SENDIRI) ==================== -->
-        <section id="view-maker" class="hidden max-w-5xl mx-auto space-y-6 animate-pop">
-            <div class="glass-card rounded-3xl p-5 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-indigo-500/40">
+        <!-- ==================== VIEW 9: TOKO HADIAH, MISI HARIAN & LENCANA ==================== -->
+        <section id="view-shop" class="hidden space-y-6 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <span class="px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-extrabold">
-                        <i class="fa-solid fa-pen-to-square mr-1"></i> CUSTOM QUIZ MAKER
-                    </span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-white mt-1">Buat Paket Soal & Hafalan Sendiri</h2>
-                    <p class="text-xs sm:text-sm text-slate-400">Ketik soal ulangan sekolah, hafalan Kuttab, atau catatan ujian kuliahmu sendiri lalu mainkan sebagai kuis interaktif!</p>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">KUSTOMISASI & REWARD</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Toko Hadiah & Misi Harian</h2>
                 </div>
-                <button onclick="navigateTo('menu')" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold self-start">
-                    <i class="fa-solid fa-arrow-left mr-1"></i> Menu Utama
+                <div class="flex items-center gap-2">
+                    <span id="shopCoinBalance" class="px-3.5 py-2 rounded-xl bg-amber-500/20 border border-amber-500/40 text-amber-300 text-xs sm:text-sm font-black">100 Koin</span>
+                    <button onclick="navigateTo('menu')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                        <i class="fa-solid fa-house mr-1"></i> Beranda
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="font-extrabold text-base text-white"><i class="fa-solid fa-list-check text-emerald-400 mr-1.5"></i>Misi Harian (Daily Quests)</h3>
+                <div id="dailyQuestsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="font-extrabold text-base text-white"><i class="fa-solid fa-store text-amber-400 mr-1.5"></i>Toko Gelar & Bingkai Profil</h3>
+                <div id="shopItemsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+            </div>
+
+            <div class="space-y-3">
+                <h3 class="font-extrabold text-base text-white"><i class="fa-solid fa-award text-cyan-400 mr-1.5"></i>Koleksi Lencana Prestasi</h3>
+                <div id="achievementsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+            </div>
+        </section>
+
+        <!-- ==================== VIEW 10: CUSTOM QUIZ MAKER ==================== -->
+        <section id="view-maker" class="hidden max-w-4xl mx-auto space-y-5 animate-pop">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400">LATIHAN ULANGAN PRIBADI</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Buat Soal Kuis Sendiri</h2>
+                </div>
+                <button onclick="navigateTo('menu')" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                    <i class="fa-solid fa-house mr-1"></i> Beranda
                 </button>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <!-- Form Add Custom Question -->
-                <div class="glass-card rounded-3xl p-6 space-y-4">
-                    <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                        <i class="fa-solid fa-plus-circle text-emerald-400"></i> Tambah Soal Baru ke Bank Pribadimu
-                    </h3>
-                    <div class="space-y-3 text-xs">
-                        <div>
-                            <label class="block font-bold text-slate-300 mb-1">Pertanyaan / Hafalan:</label>
-                            <textarea id="makerQuestionInput" rows="2" placeholder="Contoh: Apa rumus luas lingkaran?" class="w-full p-3 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none focus:border-indigo-500"></textarea>
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                            <div>
-                                <label class="block font-bold text-emerald-300 mb-1">Jawaban BENAR:</label>
-                                <input type="text" id="makerOptCorrect" placeholder="Contoh: π × r²" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-emerald-500/40 text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-slate-400 mb-1">Pengecoh 1 (Salah):</label>
-                                <input type="text" id="makerOptWrong1" placeholder="Contoh: 2 × π × r" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-slate-400 mb-1">Pengecoh 2 (Salah):</label>
-                                <input type="text" id="makerOptWrong2" placeholder="Contoh: p × l × t" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
-                            </div>
-                            <div>
-                                <label class="block font-bold text-slate-400 mb-1">Pengecoh 3 (Salah):</label>
-                                <input type="text" id="makerOptWrong3" placeholder="Contoh: s × s" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block font-bold text-amber-300 mb-1">Trik Ingat / Pembahasan Singkat (Opsional):</label>
-                            <input type="text" id="makerTrickInput" placeholder="Contoh: Luas pakai kuadrat (r²), Keliling pakai 2πr" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white outline-none">
-                        </div>
-                        <button onclick="addCustomQuestion()" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs sm:text-sm shadow-lg transition-all">
-                            <i class="fa-solid fa-floppy-disk mr-1"></i> Simpan Soal ke Daftar Saya
-                        </button>
-                    </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="glass-card p-5 rounded-3xl space-y-3 border-slate-800">
+                    <h3 class="font-extrabold text-base text-white">Tambah Soal Baru</h3>
+                    <textarea id="makerQuestionInput" rows="2" placeholder="Tulis pertanyaan ulangan / hafalan..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white"></textarea>
+                    <input id="makerOptCorrect" type="text" placeholder="Jawaban BENAR" class="w-full bg-slate-900 border border-emerald-500/40 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="makerOptWrong1" type="text" placeholder="Pilihan Salah 1" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="makerOptWrong2" type="text" placeholder="Pilihan Salah 2 (Opsional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="makerOptWrong3" type="text" placeholder="Pilihan Salah 3 (Opsional)" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <input id="makerTrickInput" type="text" placeholder="Trik Anti-Lupa / Pembahasan singkat..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white">
+                    <button onclick="addCustomQuestion()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs">
+                        <i class="fa-solid fa-plus mr-1"></i> Simpan ke Daftar Soal
+                    </button>
                 </div>
 
-                <!-- Saved Custom Questions List -->
-                <div class="glass-card rounded-3xl p-6 flex flex-col justify-between gap-4">
+                <div class="glass-card p-5 rounded-3xl flex flex-col justify-between gap-4 border-slate-800">
                     <div class="space-y-3">
                         <div class="flex items-center justify-between">
-                            <h3 class="text-base font-extrabold text-white">Soal Buatanmu (<span id="customQuestionsCount">0</span>)</h3>
-                            <button onclick="playCustomQuiz()" id="btnPlayCustomQuiz" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-extrabold text-xs flex items-center gap-1.5">
-                                <i class="fa-solid fa-play"></i> Mainkan Kuis Saya
-                            </button>
+                            <h3 class="font-extrabold text-base text-white">Daftar Soalmu (<span id="customQuestionsCount">0</span>)</h3>
                         </div>
-                        <div id="customQuestionsList" class="space-y-2.5 max-h-[320px] overflow-y-auto pr-1">
-                            <!-- Custom questions injected by JS -->
-                        </div>
+                        <div id="customQuestionsList" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
                     </div>
+                    <button id="btnPlayCustomQuiz" onclick="playCustomQuiz()" disabled class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white font-extrabold text-xs sm:text-sm">
+                        <i class="fa-solid fa-play mr-1.5"></i> Mainkan Kuis Buatanku!
+                    </button>
                 </div>
             </div>
         </section>
 
     </main>
 
-    <!-- ==================== MODAL: ARENA EKSTRA HUB (DUEL 1V1, TOKO XP, MISI & CUSTOM QUIZ) ==================== -->
+    <!-- ==================== MODAL: ARENA DUEL, TOKO & CUSTOM MAKER HUB ==================== -->
     <div id="arenaExtraHubModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-sm">
         <div class="glass-card border border-amber-500/40 rounded-3xl max-w-3xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop shadow-2xl">
             <div class="p-5 sm:p-6 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-amber-950/50 via-slate-900 to-rose-950/50">
                 <div class="flex items-center gap-3">
                     <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-amber-500 to-rose-600 flex items-center justify-center text-xl text-white shadow-lg">
-                        <i class="fa-solid fa-swords"></i>
+                        <i class="fa-solid fa-fire-flame-curved"></i>
                     </div>
                     <div>
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">FITUR INTERAKTIF & REWARD</span>
@@ -2256,7 +1894,7 @@
                 resetHRDRoleplay();
             }
             if (viewName === 'shop') renderShopAndQuests();
-            if (viewName === 'maker') renderCustomQuestionsList();
+            if (viewName === 'maker') r3t24NpUrJMNunMMASmhAM953bFGeLXzN7();
             if (viewName === 'menu') updateAllProfileUI();
         }
 
@@ -2979,11 +2617,11 @@
             ['makerQuestionInput', 'makerOptCorrect', 'makerOptWrong1', 'makerOptWrong2', 'makerOptWrong3', 'makerTrickInput'].forEach(id => {
                 document.getElementById(id).value = '';
             });
-            renderCustomQuestionsList();
+            r3t24NpUrJMNunMMASmhAM953bFGeLXzN7();
             showToast('✅ Soal berhasil ditambahkan ke paket latihanmu!');
         }
 
-        function renderCustomQuestionsList() {
+        function r3t24NpUrJMNunMMASmhAM953bFGeLXzN7() {
             const listEl = document.getElementById('customQuestionsList');
             const countEl = document.getElementById('customQuestionsCount');
             const playBtn = document.getElementById('btnPlayCustomQuiz');
@@ -3018,7 +2656,7 @@
             SoundFX.click();
             playerData.customQuestions.splice(idx, 1);
             savePlayerData();
-            renderCustomQuestionsList();
+            r3t24NpUrJMNunMMASmhAM953bFGeLXzN7();
         }
 
         function playCustomQuiz() {
